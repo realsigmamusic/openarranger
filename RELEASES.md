@@ -1,0 +1,169 @@
+# Padrão de releases
+
+## Convenções
+
+- **Tag:** `vMAJOR.MINOR.PATCH` (ex.: `v2.5.0`). Deve coincidir com o `CACHE_NAME` do `sw.js`, que é a versão exibida no app.
+- **Título do release:** `OpenArranger vX.Y.Z — resumo curto` (até ~6 palavras, sem ponto final).
+- **Versionamento:** MAJOR para mudança que quebra compatibilidade (ex.: formato de `.style`/`.kit`); MINOR para recurso novo; PATCH para correção ou ajuste interno.
+- **Seções:** use apenas as que se aplicam, sempre nesta ordem: Novidades, Melhorias, Correções, Notas de atualização.
+- **Redação:** português, frases curtas, verbos no passado ou substantivos (“Adicionado…”, “Corrigido…”) — escolha um e mantenha em todos os releases. Descreva o efeito para o músico, não o arquivo alterado.
+- **Pré-lançamento:** marque “Set as a pre-release” quando for o caso.
+- **Rodapé:** sempre o link do changelog completo.
+
+## Modelo
+
+```markdown
+## Novidades
+- **Nome do recurso:** o que faz e quando usar, em uma ou duas frases.
+
+## Melhorias
+- Descrição curta da melhoria.
+
+## Correções
+- Descrição curta do problema corrigido.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a nova versão.
+- Compatibilidade: informe se `.style`, `.kit` ou gravações anteriores continuam funcionando.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/vANTERIOR...vNOVA
+```
+
+---
+
+# Versões anteriores
+
+## v2.5.0 — ReSync
+
+**Título:** `OpenArranger v2.5.0 — ReSync`
+
+```markdown
+## Novidades
+- **ReSync:** novo botão, entre o Break e o Start, que corrige o compasso ao vivo sem parar a música e sem mexer no BPM. A bateria termina o tempo atual e o próximo tempo vira o "1" de um compasso novo. Útil quando a cantora entra errada ou a música tem quebra de compasso (ex.: um 2/4 no meio de um 4/4).
+  - O tamanho do compasso curto depende de quando você aperta: no tempo 1 gera 1/4, no tempo 2 gera 2/4, no tempo 3 gera 3/4. No último tempo não faz nada.
+  - Seção e BPM não mudam. Fill, Break ou Ending enfileirado entra no novo "1".
+  - Em seções com vários compassos, o compasso cortado conta como concluído e a música segue para o próximo.
+  - Em compassos compostos, o corte respeita o `beatUnit` do `style.json` (ex.: `"4."` em 6/8 gera 2 pulsos).
+- **Gravação MIDI com compasso curto:** o arquivo exportado registra a nova fórmula de compasso no início do compasso cortado e a volta à fórmula original no compasso seguinte.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 2.5.0.
+- Compatível com `.style` e `.kit` existentes.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.4.0...v2.5.0
+```
+
+## v2.4.0 — Gerenciar a biblioteca
+
+**Título:** `OpenArranger v2.4.0 — Gerenciamento de styles e kits`
+
+```markdown
+## Novidades
+- **Biblioteca:** nova tela para gerenciar os styles e kits salvos, com opção de excluir os que não são mais usados.
+
+## Notas de atualização
+- Recarregue o app para receber a nova versão.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.3.5...v2.4.0
+```
+
+## v2.3.5 — Refatoração
+
+**Título:** `OpenArranger v2.3.5 — Ajustes internos`
+
+```markdown
+## Melhorias
+- Reorganização interna do código, sem mudança de comportamento.
+- Styles de exemplo atualizados.
+
+## Notas de atualização
+- Recarregue o app para receber a nova versão.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.3.2...v2.3.5
+```
+
+## v2.3.2 — Ajustes de BPM e MIDI
+
+**Título:** `OpenArranger v2.3.2 — Ajustes de BPM e exportação MIDI`
+
+```markdown
+## Melhorias
+- Lógica de mudança de BPM revisada.
+- Geração do arquivo MIDI exportado revisada.
+- Styles de exemplo atualizados.
+
+## Notas de atualização
+- Recarregue o app para receber a nova versão.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.3.1...v2.3.2
+```
+
+## v2.3.1 — Gravação e exportação MIDI
+
+**Título:** `OpenArranger v2.3.1 — Gravação e exportação MIDI`
+
+```markdown
+## Novidades
+- **Gravação ao vivo:** grave a performance e exporte como arquivo `.mid`, com BPM e fórmula de compasso preservados.
+- **Reprodutor interno:** ouça a última gravação sem sair do app.
+
+## Melhorias
+- Cabeçalho redesenhado, com os botões de gravação e animações de estado.
+
+## Notas de atualização
+- Recarregue o app para receber a nova versão.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.1.2...v2.3.1
+```
+
+## v2.1.2 — Feedback tátil
+
+**Título:** `OpenArranger v2.1.2 — Feedback tátil`
+
+```markdown
+## Novidades
+- **Vibração:** os botões vibram ao serem tocados, confirmando o comando sem precisar olhar a tela (Android).
+
+## Melhorias
+- Botões padronizados na interface.
+- Documentação atualizada.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.1.1...v2.1.2
+```
+
+## v2.1.1 — Seções ausentes
+
+**Título:** `OpenArranger v2.1.1 — Botões de seções ausentes`
+
+```markdown
+## Melhorias
+- Botões de seções que não existem no style carregado agora ficam desabilitados.
+- Novos estilos visuais para botões desabilitados e animações.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.1.0...v2.1.1
+```
+
+## v2.0.0 — SubRhythm
+
+**Título:** `OpenArranger v2.0.0 — SubRhythm`
+
+```markdown
+## Novidades
+- **SubRhythm:** segundo canal de ritmo independente, com seleção de kit e controle de volume próprios.
+- Seletores de style e kit e controles de volume reformulados.
+- O `style.json` exportado agora traz os canais `rhythm` e `subRhythm`.
+
+## Notas de atualização
+- Styles criados antes desta versão podem precisar ser reexportados para usar o SubRhythm.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v1.0.0...v2.0.0
+```
+
+## v1.0.0 — Primeira versão
+
+**Título:** `OpenArranger v1.0.0 — Primeira versão`
+
+```markdown
+## Novidades
+- Primeira versão pública: arranjador de bateria para performance ao vivo, no navegador, com Mains, Fills, Intros, Endings e Breaks, funcionamento offline (PWA) e kits SFZ.
+```

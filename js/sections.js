@@ -2,42 +2,95 @@
 // SECTIONS — pedidos de troca de seção (botões da grade e botões Variação + / −)
 // ==================================================================================================
 // Aqui mora a regra de "o usuário pediu a seção X": parado, só seleciona; tocando, enfileira
-// para o scheduler trocar na fronteira de quantização. Os botões da grade e os botões de
-// variação usam o mesmo caminho, então se comportam igual (vibração, fila, repetição).
+// para o scheduler trocar na fronteira de quantização. Suporta tanto estilos legados (Fill In A..D,
+// Break único) quanto estilos estendidos com até 16 viradas contextuais (Fill In AA..DD) e até
+// 4 Breaks contextuais (Break A..D).
 
 import { state } from './state.js';
+import {
+	getSectionLetter,
+	resolveFillSection,
+	resolveFillButtonTarget,
+	resolveBreakSection,
+} from './style-engine.js';
 import { setStatus, updateUI } from './ui.js';
 import { vibrate } from './utils.js';
 
 const VARIATIONS = ['A', 'B', 'C', 'D'];
 
-/** Pede a seção `clicked` (ex.: "Fill In B"). Mesmo comportamento de tocar no botão da grade. */
+/** Retorna a variação ativa atual ('A'..'D') a partir de currentSection ou returnSection. */
+function currentVariation() {
+	return getSectionLetter(state.currentSection)
+		?? getSectionLetter(state.returnSection)
+		?? 'A';
+}
+
+/**
+ * Pede a seção `clicked` (ex.: "Fill In B", "Fill In AB", "Main C", "Break", "Break B").
+ * Faz a resolução contextual automática quando o style possui viradas/breaks específicos.
+ */
 export function requestSection(clicked) {
 	if (!clicked) return;
-	if (state.styleLoaded && !state.styleData?.sections?.[clicked]) return; // seção não existe neste style
+	const sections = state.styleData?.sections ?? {};
+
+	let resolved = clicked;
+	let explicitMainAfterFill = null;
+
+	// 1. Botão genérico "Fill In X" na grade: resolve para Fill In <origem><X> se existir
+	const genericFill = clicked.match(/^Fill In ([A-D])$/);
+	if (genericFill && state.styleLoaded) {
+		const destLetter = genericFill[1];
+		const originVar = currentVariation();
+		const candidate = resolveFillButtonTarget(destLetter, originVar);
+		if (!candidate) return;
+		resolved = candidate;
+		// Se caiu em fallback de outra letra (ex.: pediu Fill In B, só existia Fill In A), garante ida para Main B
+		explicitMainAfterFill = `Main ${destLetter}`;
+	}
+
+	// 2. Virada explícita "Fill In XY": destino sempre é Main Y
+	const explicitFill = resolved.match(/^Fill In ([A-D])([A-D])$/);
+	if (explicitFill) {
+		explicitMainAfterFill = `Main ${explicitFill[2]}`;
+	}
+
+	// 3. Botão "Break" genérico: resolve para Break <variação atual> se existir, senão "Break"
+	if (clicked === 'Break' && state.styleLoaded) {
+		const originVar = currentVariation();
+		const candidate = resolveBreakSection(originVar);
+		if (!candidate) return;
+		resolved = candidate;
+	}
+
+	if (state.styleLoaded && !sections[resolved]) return; // seção não existe neste style
 
 	if (!state.isPlaying) {
-		state.currentSection = clicked;
-		state.nextSection = clicked;
+		// Parado: se clicou numa virada contextual (ex.: Fill In AB), seleciona a virada;
+		// se clicou em Main/Intro/Ending/Break, seleciona diretamente.
+		state.currentSection = resolved;
+		state.nextSection = resolved;
+		state.targetMain = explicitMainAfterFill;
 		state.repeatCurrent = false;
-		if (clicked.startsWith('Main ')) state.returnSection = clicked;
+		if (resolved.startsWith('Main ')) state.returnSection = resolved;
 		vibrate(10); // seleção simples, ainda parado
 		updateUI();
 		return;
 	}
 
-	if (clicked === state.currentSection) {
+	if (resolved === state.currentSection) {
 		// Pediu a seção ativa → agenda repetição do início
 		state.repeatCurrent = true;
+		state.targetMain = explicitMainAfterFill;
 		vibrate([10, 30, 10]); // pulso duplo: repetição enfileirada
-		// feedback visual: pisca o botão como queued
-		document.querySelector(`.grid-container .btn[data-section="${clicked}"]`)?.classList.add('queued');
+		const btnSelector = genericFill ? `Fill In ${genericFill[1]}` : (clicked === 'Break' ? 'Break' : resolved);
+		document.querySelector(`.grid-container .btn[data-section="${btnSelector}"]`)?.classList.add('queued');
 	} else {
 		state.repeatCurrent = false;
-		state.nextSection = clicked;
-		if (clicked.startsWith('Ending ')) {
+		state.nextSection = resolved;
+		state.targetMain = explicitMainAfterFill;
+		if (resolved.startsWith('Ending ')) {
 			vibrate([25, 50, 25, 50, 25]); // padrão mais forte: vai parar a música
-		} else if (clicked.startsWith('Fill In ') || clicked === 'Break') {
+		} else if (resolved.startsWith('Fill In ') || resolved === 'Break' || /^Break [A-D]$/.test(resolved)) {
 			vibrate([15, 40, 15]); // transição especial
 		} else {
 			vibrate(12); // troca normal entre Main/Intro
@@ -46,24 +99,28 @@ export function requestSection(clicked) {
 	}
 }
 
-function letterOf(section) {
-	return section?.match(/ ([A-D])$/)?.[1] ?? null;
-}
-
 /**
  * Variação "de referência" para o próximo passo. Se já há uma troca enfileirada, parte dela:
  * apertar + duas vezes seguidas, ainda em Main A, vai para C (e não para B duas vezes).
  * Break não tem letra — usa a Main de origem (returnSection).
  */
 function referenceVariation() {
+	if (state.targetMain) {
+		const tm = getSectionLetter(state.targetMain);
+		if (tm) return tm;
+	}
 	const queued = state.nextSection !== state.currentSection && state.nextSection !== 'STOP'
 		? state.nextSection : null;
-	return letterOf(queued) ?? letterOf(state.currentSection) ?? letterOf(state.returnSection) ?? 'A';
+	return getSectionLetter(queued)
+		?? getSectionLetter(state.currentSection)
+		?? getSectionLetter(state.returnSection)
+		?? 'A';
 }
 
 /**
  * Variação + (step = 1) e Variação − (step = -1): navega A → B → C → D → A (circular),
- * executando a virada (Fill In) da variação de destino. Parado, só seleciona a Main de destino.
+ * executando a virada contextual (Fill In <origem><destino>) ou fallback.
+ * Parado, apenas seleciona a Main de destino.
  * Se o style não tiver a seção de uma variação, pula para a próxima que existir.
  */
 export function changeVariation(step) {
@@ -71,18 +128,31 @@ export function changeVariation(step) {
 
 	const sections = state.styleData?.sections ?? {};
 	const n = VARIATIONS.length;
-	const from = VARIATIONS.indexOf(referenceVariation());
+	const fromVar = referenceVariation();
+	const from = VARIATIONS.indexOf(fromVar);
 
 	for (let i = 1; i < n; i++) {
-		const letter = VARIATIONS[(((from + step * i) % n) + n) % n];
-		const main = `Main ${letter}`;
-		const fill = `Fill In ${letter}`;
+		const toVar = VARIATIONS[(((from + step * i) % n) + n) % n];
+		const main = `Main ${toVar}`;
 
 		if (!sections[main]) continue; // style sem essa variação
-		const target = state.isPlaying && sections[fill] ? fill : main; // sem virada: vai direto na Main
 
-		requestSection(target);
-		setStatus(`Variação ${letter}`);
+		if (!state.isPlaying) {
+			requestSection(main);
+			setStatus(`Variação ${toVar}`);
+			return;
+		}
+
+		const fill = resolveFillSection(fromVar, toVar);
+		if (fill) {
+			requestSection(fill);
+			// Garante que ao fim da virada vá para o Main de destino mesmo em fallback
+			state.targetMain = main;
+			setStatus(`Variação ${toVar} (${fill})`);
+		} else {
+			requestSection(main);
+			setStatus(`Variação ${toVar}`);
+		}
 		return;
 	}
 	setStatus('Este style tem só uma variação.');

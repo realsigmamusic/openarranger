@@ -60,19 +60,112 @@ export function sectionBarCount(sectionName) {
 	return Math.round(range.lengthTicks / state.barLengthTicks);
 }
 
+/** Extrai a letra da variação de uma seção ("Main A" → "A", "Fill In AB" → "B", "Break C" → "C"). */
+export function getSectionLetter(section) {
+	if (!section) return null;
+	const trans = section.match(/^Fill In ([A-D])([A-D])$/);
+	if (trans) return trans[2];
+	const single = section.match(/ ([A-D])$/);
+	return single ? single[1] : null;
+}
+
+/**
+ * Resolve qual virada (Fill In) tocar na transição de `fromVar` para `toVar` ('A'..'D'),
+ * respeitando fallbacks para estilos com viradas parciais ou legados:
+ *   1. Fill In <fromVar><toVar>  (ex.: "Fill In AB")
+ *   2. Fill In <toVar><toVar>    (ex.: "Fill In BB")
+ *   3. Fill In <toVar>           (ex.: "Fill In B" — formato legado)
+ *   4. Fill In <fromVar><fromVar> (ex.: "Fill In AA")
+ *   5. Fill In <fromVar>         (ex.: "Fill In A" — formato legado)
+ * Retorna o nome da seção encontrada, ou null se não houver nenhuma virada disponível.
+ */
+export function resolveFillSection(fromVar, toVar) {
+	const sections = state.styleData?.sections;
+	if (!sections) return null;
+
+	const candidates = [
+		`Fill In ${fromVar}${toVar}`,
+		`Fill In ${toVar}${toVar}`,
+		`Fill In ${toVar}`,
+		`Fill In ${fromVar}${fromVar}`,
+		`Fill In ${fromVar}`,
+	];
+
+	for (const name of candidates) {
+		if (sections[name]) return name;
+	}
+	return null;
+}
+
+/**
+ * Resolve qual Break tocar para a variação `variation` ('A'..'D'), com fallback para "Break" legado:
+ *   1. Break <variation> (ex.: "Break B")
+ *   2. Break             (formato legado)
+ */
+export function resolveBreakSection(variation) {
+	const sections = state.styleData?.sections;
+	if (!sections) return null;
+	if (variation && sections[`Break ${variation}`]) return `Break ${variation}`;
+	if (sections['Break']) return 'Break';
+	return null;
+}
+
+/**
+ * Resolve qual seção de virada corresponde a um botão genérico `Fill In X` clicado na grade,
+ * considerando a variação atual (`fromVar`) e o destino `X`:
+ *   1. Fill In <fromVar><X> (ex.: estando em A e clicando Fill In B → "Fill In AB")
+ *   2. Fill In <X><X>        (ex.: "Fill In BB")
+ *   3. Fill In <X>           (ex.: "Fill In B" legado)
+ */
+export function resolveFillButtonTarget(targetLetter, fromVar = null) {
+	const sections = state.styleData?.sections;
+	if (!sections) return null;
+	const origin = fromVar || getSectionLetter(state.currentSection) || getSectionLetter(state.returnSection) || targetLetter;
+	const candidates = [
+		`Fill In ${origin}${targetLetter}`,
+		`Fill In ${targetLetter}${targetLetter}`,
+		`Fill In ${targetLetter}`,
+	];
+	for (const name of candidates) {
+		if (sections[name]) return name;
+	}
+	return null;
+}
+
+/** Verifica se existe alguma virada contextual ou legada capaz de atender ao botão `Fill In <letter>`. */
+export function hasFillForLetter(letter) {
+	const sections = state.styleData?.sections;
+	if (!sections) return false;
+	if (sections[`Fill In ${letter}`] || sections[`Fill In ${letter}${letter}`]) return true;
+	return ['A', 'B', 'C', 'D'].some(orig => !!sections[`Fill In ${orig}${letter}`]);
+}
+
+/** Verifica se existe algum Break contextual ("Break A".."Break D") ou legado ("Break"). */
+export function hasAnyBreak() {
+	const sections = state.styleData?.sections;
+	if (!sections) return false;
+	if (sections['Break']) return true;
+	return ['A', 'B', 'C', 'D'].some(v => !!sections[`Break ${v}`]);
+}
+
 /**
  * Decide para onde ir automaticamente ao terminar uma seção (sem o usuário escolher):
- * Fill/Intro → volta pro Main; Break → volta pro Main de origem; Ending → para a música;
- * qualquer outra (Main) → repete ela mesma (loop).
+ * Fill/Intro → vai para o Main de destino; Break → volta pro Main de origem;
+ * Ending → para a música; qualquer outra (Main) → repete ela mesma (loop).
  */
 export function autoRoute(section) {
+	if (!section) return 'Main A';
+
+	const transFill = section.match(/^Fill In ([A-D])([A-D])$/);
+	if (transFill) return 'Main ' + transFill[2];
+
 	const match = section.match(/ ([A-Za-z])$/);
 	const letter = match ? match[1] : 'A';
 
 	if (section.startsWith('Fill In ') || section.startsWith('Intro '))
 		return 'Main ' + letter;
-	if (section === 'Break')
-		return state.returnSection;
+	if (section === 'Break' || /^Break [A-D]$/.test(section))
+		return state.returnSection || ('Main ' + letter);
 	if (section.startsWith('Ending '))
 		return 'STOP';
 	return section; // loop

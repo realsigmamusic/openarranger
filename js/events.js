@@ -7,14 +7,15 @@
 import { state } from './state.js';
 import { dbSave } from './persistence.js';
 import { saveStyle, saveKit, syncStyleManifest, openLibrary, closeLibrary } from './library.js';
-import { setStatus, showDebugInfo, updateUI } from './ui.js';
-import { makeLongPress, vibrate } from './utils.js';
+import { setStatus, showDebugInfo } from './ui.js';
+import { makeLongPress } from './utils.js';
 import { togglePlay } from './sample-player.js';
 import { applyStyle, updateStyleSelect, loadStyleFile } from './style-loader.js';
 import { applyKit, loadKitFile } from './kit-loader.js';
 import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './recorder.js';
 import { processTap } from './tap-tempo.js';
 import { requestResync } from './resync.js';
+import { requestSection, changeVariation } from './sections.js';
 
 export function wireUpEvents() {
 	document.getElementById('volume-slider-rhythm').addEventListener('input', e => {
@@ -99,38 +100,10 @@ export function wireUpEvents() {
 
 	document.querySelectorAll('.grid-container .btn').forEach(btn => {
 		btn.addEventListener('click', e => {
-			const clicked = e.target.closest('[data-section]')?.dataset.section;
-			if (!clicked) return;
-
-			if (state.styleLoaded && !state.styleData?.sections?.[clicked]) return; // seção não existe neste style
-
-			if (!state.isPlaying) {
-				state.currentSection = clicked;
-				state.nextSection = clicked;
-				state.repeatCurrent = false;
-				if (clicked.startsWith('Main ')) state.returnSection = clicked;
-				vibrate(10); // seleção simples, ainda parado
-				updateUI();
-				return;
-			}
-
-			if (clicked === state.currentSection) {
-				// Clicou na seção ativa → agenda repetição do início
-				state.repeatCurrent = true;
-				vibrate([10, 30, 10]); // pulso duplo: repetição enfileirada
-				btn.classList.add('queued'); // feedback visual: pisca o botão como queued
-			} else {
-				state.repeatCurrent = false;
-				state.nextSection = clicked;
-				if (clicked.startsWith('Ending ')) {
-					vibrate([25, 50, 25, 50, 25]); // padrão mais forte: vai parar a música
-				} else if (clicked.startsWith('Fill In ') || clicked === 'Break') {
-					vibrate([15, 40, 15]); // transição especial
-				} else {
-					vibrate(12); // troca normal entre Main/Intro
-				}
-				updateUI();
-			}
+			requestSection(e.target.closest('[data-section]')?.dataset.section);
 		});
 	});
+
+	document.getElementById('btn-var-plus').addEventListener('click', () => changeVariation(1));
+	document.getElementById('btn-var-minus').addEventListener('click', () => changeVariation(-1));
 }

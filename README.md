@@ -28,6 +28,7 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com **zero lat
 - **Interface focada em performance:** grade vertical ampla e ergonômica, otimizada para dispositivos móveis em ambiente de palco
 - **Quantização dinâmica:** transições no grid (compassos inteiros, metade ou ¼)
 - **ReSync:** corrige o compasso ao vivo com um toque, sem parar a música e sem mexer no BPM
+- **Variação + / −:** navega entre as variações A → B → C → D (circular) com dois botões, executando a virada (Fill In) da variação de destino; parado, apenas seleciona a Main
 - **Motor de ritmo duplo:** canais independentes para Ritmo Principal e Sub-Ritmo, cada um com seleção de kit e controle de volume
 - **Motor de áudio com zero latência:** Web Audio API sincronizado
 - **Feedback visual e tátil:** botões antecipam a seção de destino; vibração confirma comandos (Android)

@@ -1,4 +1,4 @@
-const CACHE_NAME = '2.5.0';
+const CACHE_NAME = '2.6.0';
 const ASSETS = [
 	'./',
 	'./index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
 	'./js/resync.js',
 	'./js/sample-player.js',
 	'./js/scheduler.js',
+	'./js/sections.js',
 	'./js/session.js',
 	'./js/sfz-parser.js',
 	'./js/state.js',

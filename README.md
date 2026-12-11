@@ -224,6 +224,15 @@ Essas informações devem ser definidas no arquivo `style.json`.
 }
 ```
 
+### Viradas e Breaks contextualizados (opcional)
+
+Além das viradas padrão (`Fill In A` a `Fill In D`) e do `Break` único, o `style.json` aceita opcionalmente:
+
+- **Até 16 viradas contextuais (`Fill In AA` até `Fill In DD`):** executadas conforme a variação de origem e a variação de destino (ex.: `Fill In AB` ao sair de `Main A` para `Main B`).
+- **Até 4 Breaks contextuais (`Break A` até `Break D`):** um Break específico para cada variação ativa.
+
+O criador pode definir apenas as transições desejadas diretamente em `sections` (ou nos blocos opcionais `transitions` e `breaks`). Quando uma combinação específica não existe no estilo, o OpenArranger aplica fallback automático para a virada da variação de destino/origem ou para o formato legado (`Fill In A`–`D` e `Break`).
+
 ---
 
 ### beatUnit

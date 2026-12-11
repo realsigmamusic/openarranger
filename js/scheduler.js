@@ -15,6 +15,15 @@ import { updateUI, setStatus } from './ui.js';
 import { triggerSample, triggerSampleSub, scheduleStop } from './sample-player.js';
 import { logTempoChange, logTimeSigChange, updateRecordUI } from './recorder.js';
 
+/** Mapeia qualquer seção ativa (ex.: "Fill In AB", "Break B") para o botão correspondente na grade. */
+function gridSectionFor(sectionName) {
+	if (!sectionName) return null;
+	const trans = sectionName.match(/^Fill In ([A-D])([A-D])$/);
+	if (trans) return `Fill In ${trans[2]}`;
+	if (/^Break [A-D]$/.test(sectionName)) return 'Break';
+	return sectionName;
+}
+
 /**
  * Prepara o estado do scheduler para começar a tocar um compasso específico de uma seção.
  * `entryTick` != 0 é usado quando entramos no meio de um compasso (troca por quantização
@@ -54,7 +63,10 @@ export function startBar(sectionName, barIndexInSection, startTime, entryTick = 
 	while (state.eventIndexSub < state.barEventsSub.length &&
 		state.barEventsSub[state.eventIndexSub].relativeTick < entryTick) state.eventIndexSub++;
 
-	if (sectionName.startsWith('Main ')) state.returnSection = sectionName;
+	if (sectionName.startsWith('Main ')) {
+		state.returnSection = sectionName;
+		state.targetMain = null;
+	}
 	updateUI();
 }
 
@@ -112,9 +124,10 @@ export function scheduler() {
 			const displayBeat = beat + 1;
 			const snapBar = state.currentBarIndexInSection + 1;
 			const snapTotal = sectionBarCount(state.currentSection);
+			const btnSection = gridSectionFor(state.currentSection);
 			requestAnimationFrame(() => {
 				document.getElementById('beat-indicator').innerText = `${displayBeat}`;
-				const activeBtn = document.querySelector(`.grid-container .btn[data-section="${state.currentSection}"]`);
+				const activeBtn = document.querySelector(`.grid-container .btn[data-section="${btnSection}"]`);
 				if (activeBtn) {
 					let counter = activeBtn.querySelector('.bar-counter');
 					if (!counter) {
@@ -193,7 +206,10 @@ export function scheduler() {
 				if (nextBarIdx < totalBars) {
 					startBar(state.currentSection, nextBarIdx, nextBarStart);
 				} else {
-					const auto = autoRoute(state.currentSection);
+					const auto = (state.currentSection.startsWith('Fill ') && state.targetMain)
+						? state.targetMain
+						: autoRoute(state.currentSection);
+					state.targetMain = null;
 					if (auto === 'STOP') { scheduleStop(nextBarStart); return; }
 					state.nextSection = auto;
 					startBar(auto, 0, nextBarStart);

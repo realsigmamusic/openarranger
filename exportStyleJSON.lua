@@ -1,6 +1,7 @@
 -- ExportStyleJSON.lua
 -- Gera o style.json do OpenArranger com base nos marcadores do projeto.
--- Limpa e padroniza os marcadores do REAPER antes da exportação.
+-- Suporta até 16 viradas contextuais (Fill In AA..DD), até 4 Breaks (Break A..D)
+-- e mantém retrocompatibilidade total com Fill In A..D e Break único.
 
 local proj = 0
 
@@ -28,15 +29,59 @@ if reaper.CountTempoTimeSigMarkers(proj) > 0 then
   end
 end
 
--- Dicionário de tradução
-local alias_map = {
-  ["fill in aa"] = "Fill In A",
-  ["fill in bb"] = "Fill In B",
-  ["fill in cc"] = "Fill In C",
-  ["fill in dd"] = "Fill In D",
-  ["fill in ab"] = "Break",
-  ["fill in ba"] = "Break"
-}
+-- Normalização de marcadores (preserva Fill In AA..DD e Break A..D)
+local function normalize_marker_name(name)
+  local trimmed = name:match("^%s*(.-)%s*$")
+  local lower = trimmed:lower()
+
+  -- Remove marcadores técnicos internos de SFF/SInt
+  if lower:match("sint") or lower:match("sff") then
+    return nil
+  end
+
+  -- Fill In contextual: "fill in ab", "fill ab", "fill_ab" -> "Fill In AB"
+  local orig, dest = lower:match("^fill[%s_%-]*i?n?[%s_%-]*([a-d])([a-d])$")
+  if orig and dest then
+    return "Fill In " .. orig:upper() .. dest:upper()
+  end
+
+  -- Fill In simples legado: "fill in a", "fill a" -> "Fill In A"
+  local single_fill = lower:match("^fill[%s_%-]*i?n?[%s_%-]*([a-d])$")
+  if single_fill then
+    return "Fill In " .. single_fill:upper()
+  end
+
+  -- Break contextual: "break a", "break_b" -> "Break A"
+  local brk_var = lower:match("^break[%s_%-]*([a-d])$")
+  if brk_var then
+    return "Break " .. brk_var:upper()
+  end
+
+  -- Break simples legado
+  if lower == "break" then
+    return "Break"
+  end
+
+  -- Main A..D
+  local main_var = lower:match("^main[%s_%-]*([a-d])$")
+  if main_var then
+    return "Main " .. main_var:upper()
+  end
+
+  -- Intro A..C
+  local intro_var = lower:match("^intro[%s_%-]*([a-c])$")
+  if intro_var then
+    return "Intro " .. intro_var:upper()
+  end
+
+  -- Ending A..C
+  local ending_var = lower:match("^ending[%s_%-]*([a-c])$")
+  if ending_var then
+    return "Ending " .. ending_var:upper()
+  end
+
+  return trimmed
+end
 
 -- 1. LIMPEZA E PADRONIZAÇÃO DOS MARCADORES
 local retval, num_markers, num_regions = reaper.CountProjectMarkers(proj)
@@ -44,13 +89,11 @@ local retval, num_markers, num_regions = reaper.CountProjectMarkers(proj)
 for i = num_markers - 1, 0, -1 do
   local retval, isrgn, pos, rgnend, name, markr_id = reaper.EnumProjectMarkers(i)
   if not isrgn then
-    local lower_name = name:lower()
-    
-    if lower_name:match("sint") or lower_name:match("sff") then
+    local normalized = normalize_marker_name(name)
+    if normalized == nil then
       reaper.DeleteProjectMarker(proj, markr_id, false)
-    elseif alias_map[lower_name] then
-      local new_name = alias_map[lower_name]
-      reaper.SetProjectMarker(markr_id, false, pos, rgnend, new_name)
+    elseif normalized ~= name then
+      reaper.SetProjectMarker(markr_id, false, pos, rgnend, normalized)
     end
   end
 end
@@ -163,3 +206,4 @@ else
 end
 
 reaper.Undo_EndBlock("Exportar JSON do OpenArranger", -1)
+

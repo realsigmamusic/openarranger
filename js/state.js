@@ -20,6 +20,7 @@ export const state = {
 	// --- Cérebro musical (qual seção está tocando / qual vai tocar) ---
 	currentSection: 'Intro A',
 	nextSection: 'Main A',       // o que vai tocar no próximo compasso
+	targetMain: null,            // Main de destino após uma virada contextual (ex.: Fill In AB -> Main B)
 	quantization: 'half',        // 'measure' | 'half' | 'beat' | 'immediate'
 	returnSection: 'Main A',     // memória do Break: pra qual Main voltar
 	repeatCurrent: false,        // usuário clicou na seção ativa → repetir do compasso 1

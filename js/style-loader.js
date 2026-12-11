@@ -11,6 +11,38 @@ import { stopRecording, updateRecordUI } from './recorder.js';
 import { togglePlay } from './sample-player.js';
 
 /**
+ * Normaliza o objeto `sections` do JSON para suportar tanto o formato plano legado
+ * (`sections["Fill In AB"] = { startBar, endBar }`) quanto blocos opcionais
+ * (`transitions` / `fills` e `breaks`), mantendo compatibilidade total com estilos antigos.
+ */
+function normalizeSections(sd) {
+	const sections = { ...(sd.sections || {}) };
+
+	// Bloco opcional `transitions` ou `fills`: { "AB": { startBar, endBar }, "Fill In AB": ... }
+	const extraFills = sd.transitions || sd.fills;
+	if (extraFills && typeof extraFills === 'object') {
+		for (const [key, def] of Object.entries(extraFills)) {
+			if (!def || typeof def !== 'object') continue;
+			const pair = key.trim().toUpperCase().match(/^(?:FILL\s*IN\s*)?([A-D]{2})$/);
+			const normalizedName = pair ? `Fill In ${pair[1]}` : key.trim();
+			if (!sections[normalizedName]) sections[normalizedName] = def;
+		}
+	}
+
+	// Bloco opcional `breaks`: { "A": { startBar, endBar }, "Break A": ... }
+	if (sd.breaks && typeof sd.breaks === 'object') {
+		for (const [key, def] of Object.entries(sd.breaks)) {
+			if (!def || typeof def !== 'object') continue;
+			const v = key.trim().toUpperCase().match(/^(?:BREAK\s*)?([A-D])$/);
+			const normalizedName = v ? `Break ${v[1]}` : key.trim();
+			if (!sections[normalizedName]) sections[normalizedName] = def;
+		}
+	}
+
+	return sections;
+}
+
+/**
  * Lê um arquivo .style, faz o parse do MIDI e do JSON de seções, e adiciona à lista de styles.
  * Retorna a entrada criada (ou null se o arquivo for inválido).
  * dbKey: chave sob a qual o arquivo está salvo no IndexedDB (ao restaurar a sessão).
@@ -23,7 +55,8 @@ export async function loadStyleFile(file, dbKey = null) {
 	const jsonEntry = Object.values(zip.files).find(f => f.name.endsWith('.json'));
 	if (!jsonEntry) { setStatus('.json não encontrado'); return null; }
 
-	const sd = JSON.parse(await jsonEntry.async('string'));
+	const rawSd = JSON.parse(await jsonEntry.async('string'));
+	const sd = { ...rawSd, sections: normalizeSections(rawSd) };
 
 	// Define os canais de bateria dinamicamente (1-based no JSON para facilitar).
 	// Formato atual: { "Rhythm": 10, "subRhythm": 9 }.
@@ -150,6 +183,8 @@ export function applyStyle(index) {
 	state.bpm = s.bpm;
 	state.currentSection = 'Intro A';
 	state.nextSection = 'Main A';
+	state.targetMain = null;
+	state.returnSection = 'Main A';
 	updateUI();
 	document.getElementById('bpm-display').value = state.bpm;
 	setStatus(`Events ${state.styleMidiEvents.length} - PPQ ${state.stylePPQ} - Time ${state.beatsPerBar}/${state.beatType}`);

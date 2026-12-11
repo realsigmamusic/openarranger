@@ -4,18 +4,56 @@
 // Nenhuma função aqui decide "o que" vai tocar — só reflete o `state` atual nos elementos do DOM.
 
 import { state } from './state.js';
-import { barToTick, sectionBarCount, autoRoute } from './style-engine.js';
+import {
+	barToTick,
+	sectionBarCount,
+	autoRoute,
+	hasFillForLetter,
+	hasAnyBreak,
+	resolveFillButtonTarget,
+	resolveBreakSection,
+	getSectionLetter,
+} from './style-engine.js';
 
 /** Escreve uma mensagem na barra de status (linha de baixo do visor). */
 export function setStatus(msg) {
 	document.getElementById('status-bar').innerText = msg;
 }
 
+/** Mapeia qualquer nome de seção interno (ex.: "Fill In AB", "Break B") para o data-section da grade. */
+function gridButtonSection(sectionName) {
+	if (!sectionName) return null;
+	const trans = sectionName.match(/^Fill In ([A-D])([A-D])$/);
+	if (trans) return `Fill In ${trans[2]}`;
+	if (/^Break [A-D]$/.test(sectionName)) return 'Break';
+	return sectionName;
+}
+
+/** Verifica se o botão da grade `btnSection` tem ao menos uma seção válida no style carregado. */
+function isGridButtonAvailable(btnSection) {
+	if (!state.styleLoaded) return true;
+	const sections = state.styleData?.sections ?? {};
+	const fillMatch = btnSection.match(/^Fill In ([A-D])$/);
+	if (fillMatch) return hasFillForLetter(fillMatch[1]);
+	if (btnSection === 'Break') return hasAnyBreak();
+	return !!sections[btnSection];
+}
+
+/** Resolve qual seção real do style um botão da grade representa no contexto atual. */
+function resolvedSectionForButton(btnSection) {
+	if (!state.styleLoaded) return btnSection;
+	const originVar = getSectionLetter(state.currentSection) || getSectionLetter(state.returnSection) || 'A';
+	const fillMatch = btnSection.match(/^Fill In ([A-D])$/);
+	if (fillMatch) return resolveFillButtonTarget(fillMatch[1], originVar) || btnSection;
+	if (btnSection === 'Break') return resolveBreakSection(originVar) || btnSection;
+	return btnSection;
+}
+
 /** Habilita/desabilita cada botão da grade conforme a seção existir no style carregado. */
 export function updateButtonAvailability() {
 	document.querySelectorAll('.grid-container .btn').forEach(btn => {
 		const sec = btn.dataset.section;
-		const has = state.styleData?.sections?.[sec] != null;
+		const has = isGridButtonAvailable(sec);
 		btn.disabled = !has;
 		btn.style.opacity = has ? '1' : '0.3';
 	});
@@ -32,22 +70,27 @@ export function updateUI() {
 
 	document.querySelectorAll('.grid-container .btn[data-section]').forEach(btn => {
 		const sec = btn.dataset.section;
-		const exists = !state.styleLoaded || !!state.styleData?.sections?.[sec];
+		const exists = isGridButtonAvailable(sec);
 		btn.disabled = !exists;
 		btn.classList.toggle('section-missing', !exists);
 	});
 
-	const activeBtn = document.querySelector(`.grid-container .btn[data-section="${state.currentSection}"]`);
+	const activeGridSec = gridButtonSection(state.currentSection);
+	const activeBtn = document.querySelector(`.grid-container .btn[data-section="${activeGridSec}"]`);
 	if (activeBtn) activeBtn.classList.add('active');
 
-	const autoDest = autoRoute(state.currentSection);
+	const autoDest = (state.currentSection.startsWith('Fill ') && state.targetMain)
+		? state.targetMain
+		: autoRoute(state.currentSection);
 	if (autoDest && autoDest !== state.currentSection && autoDest !== 'STOP') {
-		const autoBtn = document.querySelector(`.grid-container .btn[data-section="${autoDest}"]`);
+		const autoGridSec = gridButtonSection(autoDest);
+		const autoBtn = document.querySelector(`.grid-container .btn[data-section="${autoGridSec}"]`);
 		if (autoBtn && !autoBtn.classList.contains('queued')) autoBtn.classList.add('queued');
 	}
 
 	if (state.nextSection !== state.currentSection && state.nextSection !== 'STOP') {
-		const queuedBtn = document.querySelector(`.grid-container .btn[data-section="${state.nextSection}"]`);
+		const queuedGridSec = gridButtonSection(state.nextSection);
+		const queuedBtn = document.querySelector(`.grid-container .btn[data-section="${queuedGridSec}"]`);
 		if (queuedBtn) queuedBtn.classList.add('queued');
 	}
 
@@ -58,6 +101,8 @@ export function updateUI() {
 
 /** Atualiza o pequeno contador "total|compasso:beat" em cada botão da grade. */
 export function updateSectionCounters() {
+	const activeGridSec = gridButtonSection(state.currentSection);
+
 	document.querySelectorAll('.grid-container .btn[data-section]').forEach(btn => {
 		const sec = btn.dataset.section;
 
@@ -68,13 +113,14 @@ export function updateSectionCounters() {
 			btn.appendChild(counter);
 		}
 
-		if (!state.styleLoaded || !state.styleData?.sections?.[sec]) {
+		if (!state.styleLoaded || !isGridButtonAvailable(sec)) {
 			counter.textContent = '';
 			return;
 		}
 
-		const total = sectionBarCount(sec);
-		if (sec === state.currentSection && state.isPlaying) {
+		const resolved = sec === activeGridSec ? state.currentSection : resolvedSectionForButton(sec);
+		const total = sectionBarCount(resolved);
+		if (sec === activeGridSec && state.isPlaying) {
 			const ticksPerBeat = state.stylePPQ * (4 / state.beatType);
 			const beat = Math.floor(state.barTickOffset / ticksPerBeat) + 1;
 			counter.textContent = `${total}|${state.currentBarIndexInSection + 1}:${beat}`;
@@ -91,9 +137,10 @@ export function startCounterLoop() {
 	if (counterRafId) return;
 	const loop = () => {
 		if (!state.isPlaying) { counterRafId = null; return; }
+		const activeGridSec = gridButtonSection(state.currentSection);
 		// Só botões inativos — o ativo é gerenciado pelo scheduler
 		document.querySelectorAll('.grid-container .btn[data-section]').forEach(btn => {
-			if (btn.dataset.section === state.currentSection) return;
+			if (btn.dataset.section === activeGridSec) return;
 			const sec = btn.dataset.section;
 			let counter = btn.querySelector('.bar-counter');
 			if (!counter) {
@@ -101,9 +148,12 @@ export function startCounterLoop() {
 				counter.className = 'bar-counter';
 				btn.appendChild(counter);
 			}
-			counter.textContent = state.styleLoaded && state.styleData?.sections?.[sec]
-				? `${sectionBarCount(sec)}`
-				: '';
+			if (state.styleLoaded && isGridButtonAvailable(sec)) {
+				const resolved = resolvedSectionForButton(sec);
+				counter.textContent = `${sectionBarCount(resolved)}`;
+			} else {
+				counter.textContent = '';
+			}
 		});
 		counterRafId = requestAnimationFrame(loop);
 	};
@@ -135,7 +185,7 @@ export function showDebugInfo() {
 		const bars = def.endBar - def.startBar;
 		const evCount = state.styleMidiEvents.filter(e => e.tick >= startTick && e.tick < endTick).length;
 		const flag = evCount === 0 ? ' vazia' : '';
-		info += `${name.padEnd(10)} ${String(def.startBar).padStart(2, '0')}–${String(def.endBar).padStart(2, '0')} Length: ${bars} Notes: ${evCount}${flag}\n`;
+		info += `${name.padEnd(12)} ${String(def.startBar).padStart(2, '0')}–${String(def.endBar).padStart(2, '0')} Length: ${bars} Notes: ${evCount}${flag}\n`;
 	}
 
 	document.getElementById('debug-info').innerText = info;

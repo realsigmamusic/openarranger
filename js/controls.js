@@ -69,22 +69,33 @@ const COMMAND_BY_ID = new Map(COMMANDS.map(c => [c.id, c]));
 // Mapa padrão: funciona de imediato para quem não quer configurar nada. Tudo pode ser
 // remapeado ou limpo na tela de Controles. A tecla é identificada pela POSIÇÃO física
 // (KeyboardEvent.code), então o mapa não quebra entre teclado ABNT e americano.
+// Mapa pensado para a ergonomia de um teclado de notebook: mão esquerda nas fileiras
+// QWE (Endings), ASD (Intros) e ZXCV (Fills), Break no B ao lado; mão direita nas setas
+// (variação e BPM), Tap e ReSync nas pontuações da direita, Espaço para Start/Stop.
+// As Mains ficam sem tecla padrão de propósito: navega-se entre elas pelas setas de variação.
+//
+// Tap (;) e ReSync (/) casam pelo CARACTERE (matchKey), não pela posição: no ABNT2 o ";"
+// fica à direita do ponto e o "/" ao lado do Shift direito, enquanto no teclado americano
+// o ";" fica à direita do L e o "/" à direita do ponto. Pelo caractere, os dois layouts
+// funcionam com a tecla que está escrita no teclado da pessoa.
 const DEFAULT_KEY_BINDINGS = {
 	'transport:toggle': { code: 'Space', label: 'Espaço' },
-	'transport:tap': { code: 'KeyT', label: 'T' },
-	'bpm:plus': { code: 'Equal', label: '+' },
-	'bpm:minus': { code: 'Minus', label: '−' },
+	'transport:tap': { code: 'Semicolon', label: ';', matchKey: ';' },
+	'bpm:plus': { code: 'ArrowUp', label: '↑' },
+	'bpm:minus': { code: 'ArrowDown', label: '↓' },
 	'variation:minus': { code: 'ArrowLeft', label: '←' },
 	'variation:plus': { code: 'ArrowRight', label: '→' },
-	'resync': { code: 'KeyR', label: 'R' },
-	'section:Main A': { code: 'Digit1', label: '1' },
-	'section:Main B': { code: 'Digit2', label: '2' },
-	'section:Main C': { code: 'Digit3', label: '3' },
-	'section:Main D': { code: 'Digit4', label: '4' },
-	'section:Fill In A': { code: 'Digit5', label: '5' },
-	'section:Fill In B': { code: 'Digit6', label: '6' },
-	'section:Fill In C': { code: 'Digit7', label: '7' },
-	'section:Fill In D': { code: 'Digit8', label: '8' },
+	'resync': { code: 'Slash', label: '/', matchKey: '/' },
+	'section:Intro A': { code: 'KeyA', label: 'A' },
+	'section:Intro B': { code: 'KeyS', label: 'S' },
+	'section:Intro C': { code: 'KeyD', label: 'D' },
+	'section:Ending A': { code: 'KeyQ', label: 'Q' },
+	'section:Ending B': { code: 'KeyW', label: 'W' },
+	'section:Ending C': { code: 'KeyE', label: 'E' },
+	'section:Fill In A': { code: 'KeyZ', label: 'Z' },
+	'section:Fill In B': { code: 'KeyX', label: 'X' },
+	'section:Fill In C': { code: 'KeyC', label: 'C' },
+	'section:Fill In D': { code: 'KeyV', label: 'V' },
 	'section:Break': { code: 'KeyB', label: 'B' },
 };
 
@@ -132,6 +143,7 @@ function sanitizeBindings(saved) {
 		const key = entry.key;
 		if (key && typeof key.code === 'string' && typeof key.label === 'string') {
 			result[cmd.id].key = { code: key.code, label: key.label };
+			if (typeof key.matchKey === 'string') result[cmd.id].key.matchKey = key.matchKey;
 		}
 		// entry.midi é preservado como está: quando o pedal existir, o formato dele mora aqui.
 		if (entry.midi && typeof entry.midi === 'object') result[cmd.id].midi = entry.midi;
@@ -167,13 +179,24 @@ export function dispatchCommand(commandId) {
 	return true;
 }
 
+/** Duas associações de tecla são "a mesma tecla"? Pontuação com matchKey casa pelo caractere. */
+function sameKeyBinding(a, b) {
+	if (!a || !b) return false;
+	if (a.matchKey || b.matchKey) {
+		const charA = a.matchKey ?? a.keyChar;
+		const charB = b.matchKey ?? b.keyChar;
+		return !!charA && charA === charB;
+	}
+	return a.code === b.code;
+}
+
 /** Acha qual comando está associado a uma entrada (ex.: uma tecla). Null se nenhum. */
 function findCommandByBinding(source, binding) {
 	if (!binding) return null;
 	for (const cmd of COMMANDS) {
 		const current = bindings[cmd.id]?.[source];
 		if (!current) continue;
-		if (source === 'key' && current.code === binding.code) return cmd.id;
+		if (source === 'key' && sameKeyBinding(current, binding)) return cmd.id;
 		// Futuro (pedal): comparar kind/channel/number da mensagem MIDI aqui.
 	}
 	return null;
@@ -210,7 +233,7 @@ export function completeLearn(source, binding) {
 		const pending = learning.pendingConflict;
 		const sameAsPending = pending
 			&& pending.fromId === ownerId
-			&& pending.binding.code === binding.code;
+			&& sameKeyBinding(pending.binding, binding);
 		if (!sameAsPending) {
 			learning.pendingConflict = { binding, fromId: ownerId };
 			renderControls();
@@ -238,6 +261,7 @@ const CODE_LABELS = {
 	Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
 	Tab: 'Tab',
 	Equal: '+', Minus: '−',
+	Semicolon: ';', Slash: '/', Comma: ',', Period: '.',
 };
 
 function keyLabel(e) {
@@ -268,7 +292,7 @@ function onKeyDown(e) {
 		}
 		if (RESERVED_CODES.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return; // continua esperando
 		e.preventDefault();
-		completeLearn('key', { code: e.code, label: keyLabel(e) });
+		completeLearn('key', { code: e.code, label: keyLabel(e), keyChar: e.key });
 		return;
 	}
 
@@ -286,7 +310,7 @@ function onKeyDown(e) {
 	if (isTypingTarget(e.target)) return;
 	if (e.ctrlKey || e.metaKey || e.altKey) return; // atalhos do navegador/sistema ficam em paz
 
-	const commandId = findCommandByBinding('key', { code: e.code });
+	const commandId = findCommandByBinding('key', { code: e.code, keyChar: e.key });
 	if (!commandId) return;
 
 	// Tecla associada: o app assume. Isso também impede o Espaço de rolar a página ou
@@ -327,7 +351,7 @@ function buildRow(cmd) {
 	const learnBtn = document.createElement('button');
 	learnBtn.type = 'button';
 	learnBtn.className = 'controls-btn' + (isLearningThis ? ' controls-btn-learning' : '');
-	learnBtn.textContent = isLearningThis ? 'Pressione uma tecla…' : 'Aprender';
+	learnBtn.textContent = isLearningThis ? 'Pressione uma tecla…' : 'Learn';
 	learnBtn.addEventListener('click', () => {
 		if (isLearningThis) cancelLearn();
 		else beginLearn(cmd.id, 'key');
@@ -381,7 +405,7 @@ export function renderControls() {
 		const target = COMMAND_BY_ID.get(learning.commandId);
 		setControlsMessage(`Pressione a tecla para “${target.label}” — Esc cancela.`);
 	} else {
-		setControlsMessage('Clique em Aprender e pressione a tecla que vai comandar cada função.');
+		setControlsMessage('Clique em Learn e pressione a tecla que vai comandar cada função.');
 	}
 }
 

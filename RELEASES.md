@@ -33,6 +33,44 @@
 
 # Versões anteriores
 
+## v2.8.0 — Controle pelo teclado
+
+**Título:** `OpenArranger v2.8.0 — Controle pelo teclado do computador`
+
+```markdown
+## Novidades
+- **Controle pelo teclado do computador:** agora dá para comandar o OpenArranger pelo teclado de um notebook, sem tocar na tela. Ideal para quem toca com o notebook ao lado e as mãos no instrumento.
+- **Modo Learn:** no botão **Teclas**, cada função tem um botão **Learn** — clique, pressione a tecla desejada e ela passa a comandar aquela função. Você escolhe quais funções quer controlar pelo teclado, do seu jeito. As associações ficam salvas no aparelho, sem login e sem enviar dado nenhum.
+- **Mapa padrão ergonômico:** o app já vem com teclas pensadas para o teclado de notebook — Espaço (Start/Stop), `Q`/`W`/`E` (Ending A–C), `A`/`S`/`D` (Intro A–C), `Z`/`X`/`C`/`V` (Fill In A–D), `B` (Break), `←`/`→` (Variação −/+), `↑`/`↓` (BPM +/−), `;` (Tap Tempo) e `/` (ReSync). Apertar a tecla da Main atual reinicia a seção do compasso 1, igual a clicar nela na tela.
+- Se uma tecla já estiver associada a outra função, o app avisa antes de trocar — nada é substituído em silêncio. Também dá para limpar uma tecla, limpar todas ou restaurar o mapa padrão.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 2.8.0.
+- As teclas `;` e `/` funcionam tanto em teclado ABNT2 quanto americano.
+- Compatível com `.style`, `.kit` e gravações existentes.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.7.0...v2.8.0
+```
+
+## v2.7.0 — Variação +/− e viradas contextuais
+
+**Título:** `OpenArranger v2.7.0 — Variação +/− e viradas contextuais`
+
+```markdown
+## Novidades
+- **Variação + / −:** dois botões para navegar entre as variações A → B → C → D (circular), executando a virada da variação de destino. Parado, apenas seleciona a Main.
+- **Viradas contextualizadas:** o `style.json` aceita até 16 viradas (`Fill In AA` até `Fill In DD`), escolhidas conforme a variação de origem e a de destino, e até 4 Breaks contextuais (`Break A` até `Break D`). Sem a combinação específica no style, vale o comportamento anterior.
+
+## Melhorias
+- Reorganização interna do código em módulos, sem mudança de comportamento.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 2.7.0.
+- Compatível com `.style` e `.kit` existentes.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.5.0...v2.7.0
+```
+
 ## v2.5.0 — ReSync
 
 **Título:** `OpenArranger v2.5.0 — ReSync`

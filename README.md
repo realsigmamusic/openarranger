@@ -4,7 +4,7 @@
 
 # OpenArranger
 
-Ferramenta de acompanhamento musical open-source, web-based e offline-first para performances ao vivo — agora com **gravação e exportação MIDI**.
+Ferramenta de acompanhamento musical open-source, web-based e offline-first para performances ao vivo — agora com **controle pelo teclado do computador**, além de gravação e exportação MIDI.
 
 ## Sumário
 
@@ -12,6 +12,7 @@ Ferramenta de acompanhamento musical open-source, web-based e offline-first para
 - [Principais Recursos](#principais-recursos)
 - [Gravação e Exportação MIDI](#gravação-e-exportação-midi)
 - [ReSync](#resync)
+- [Controle pelo Teclado](#controle-pelo-teclado)
 - [Kit de Som (`.kit`)](#kit-de-som-kit)
 - [Estilo (`.style`)](#estilo-style)
 - [Boas Práticas para Criação de Estilos](#boas-práticas-para-criação-de-estilos)
@@ -34,6 +35,8 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com **zero lat
 - **Feedback visual e tátil:** botões antecipam a seção de destino; vibração confirma comandos (Android)
 - **Gravação ao vivo em MIDI:** registre toda a sua performance e exporte como arquivo `.mid` quantizado, com BPM e fórmula de compasso preservados (inclusive compassos curtos do ReSync)
 - **Reprodutor interno:** ouça a última gravação instantaneamente sem sair do app
+- **Controle pelo teclado:** comande tudo pelo teclado do notebook, com modo **Learn** para associar qualquer tecla a qualquer função — as associações ficam salvas no aparelho, sem login
+- **Biblioteca:** gerencie e exclua os styles e kits salvos no aparelho
 - **Padrões abertos:** arquivos MIDI, SFZ e JSON legíveis e editáveis
 - **Arquitetura desacoplada:** kits e estilos são intercambiáveis
 
@@ -67,6 +70,36 @@ Botão grande (embaixo, entre o Break e o Start) que corrige o compasso ao vivo,
 - O corte considera o tempo que você *ouve* (com a latência de saída do áudio descontada), não o que o app já agendou.
 - Notas já agendadas no áudio não podem ser recolhidas: se você apertar nos últimos ~100 ms de um tempo, o corte vai para o tempo seguinte. Se esse for o último tempo, o botão não faz nada e a barra de status avisa.
 - O ReSync só funciona com a música tocando.
+
+## Controle pelo Teclado
+
+Quem toca com um notebook ao lado pode comandar o OpenArranger pelo **teclado do computador**, sem tocar na tela. Apertar uma tecla faz exatamente o mesmo que tocar no botão correspondente — mesma quantização, mesmo comportamento. Apertar a tecla da Main atual, por exemplo, reinicia a seção do compasso 1, igual a clicar nela.
+
+### Mapa padrão
+
+O app já vem com um mapa pensado para a ergonomia de um teclado de notebook: mão esquerda nas fileiras de seções, mão direita nas setas e pontuações.
+
+| Tecla | Função |
+|-------|--------|
+| `Espaço` | Start / Stop |
+| `Q` `W` `E` | Ending A / B / C |
+| `A` `S` `D` | Intro A / B / C |
+| `Z` `X` `C` `V` | Fill In A / B / C / D |
+| `B` | Break |
+| `←` / `→` | Variação − / + |
+| `↑` / `↓` | BPM + / − |
+| `;` | Tap Tempo |
+| `/` | ReSync |
+
+### Modo Learn
+
+No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**: clique nele, pressione a tecla desejada e ela passa a comandar aquela função. Assim, cada músico escolhe quais funções quer controlar pelo teclado e com quais teclas.
+
+- As associações ficam **salvas no aparelho** (IndexedDB), sem login e sem enviar dado nenhum.
+- Se a tecla já pertencer a outra função, o app avisa e só troca se você pressionar a mesma tecla de novo — nada é substituído em silêncio. `Esc` cancela o aprendizado.
+- Dá para limpar a tecla de uma função, limpar todas ou restaurar o mapa padrão.
+- As teclas `;` e `/` funcionam tanto em teclado **ABNT2** quanto americano.
+- Enquanto você digita no campo de BPM ou usa um seletor, as teclas não comandam o app. Segurar uma tecla não dispara a função repetida (exceto BPM +/−, onde repetir é útil).
 
 ## Kit de Som (.kit)
 
@@ -277,7 +310,7 @@ O `beatUnit` também define o pulso usado pelo [ReSync](#resync): em `6/8` com `
 
 Este projeto é distribuído sob a Licença MIT.
 
-Veja o arquivo **LICENCE**.
+Veja o arquivo **LICENSE**.
 
 ### Créditos
 

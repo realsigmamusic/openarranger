@@ -19,6 +19,13 @@ import { requestSection, changeVariation } from './sections.js';
 import { openControls } from './controls.js';
 
 export function wireUpEvents() {
+	// Select focado captura todas as teclas (ver isTypingTarget em controls.js) e
+	// nenhum atalho responde. Depois de escolher, o foco volta para a página e o
+	// teclado volta a ser do app: select é configuração, teclado é performance.
+	document.querySelectorAll('select').forEach(sel => {
+		sel.addEventListener('change', () => sel.blur());
+	});
+
 	document.getElementById('volume-slider-rhythm').addEventListener('input', e => {
 		state.masterVolume = parseInt(e.target.value, 10) / 100;
 		if (state.masterGain) state.masterGain.gain.value = state.masterVolume;

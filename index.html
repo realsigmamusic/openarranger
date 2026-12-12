@@ -52,7 +52,8 @@
 						<button id="btn-library" class="info-btn" title="Gerenciar styles e kits (excluir)">
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 7v4M9.5 7v4"/></svg>
 						</button>
-						<button id="btn-debug" class="info-btn" title="Info">i</button>
+						<button id="btn-controls" class="load-btn" title="Controles: associar teclas do computador às funções">Teclas</button>
+					<button id="btn-debug" class="info-btn" title="Info">i</button>
 					</div>
 				</div>
 				<div class="style-selector">
@@ -113,6 +114,19 @@
 			<ul id="library-styles" class="library-list"></ul>
 			<h3 class="library-title">Kits</h3>
 			<ul id="library-kits" class="library-list"></ul>
+		</div>
+	</div>
+
+	<div id="controls-modal" class="debug-modal" style="display:none;">
+		<div class="debug-content controls-content">
+			<button id="close-controls" class="close-btn">✕</button>
+			<h2>CONTROLES</h2>
+			<p id="controls-message" class="controls-message"></p>
+			<div id="controls-list"></div>
+			<div class="controls-footer">
+				<button id="controls-restore" class="controls-btn" type="button">Restaurar padrões</button>
+				<button id="controls-clear-all" class="controls-btn controls-btn-clear" type="button">Limpar tudo</button>
+			</div>
 		</div>
 	</div>
 

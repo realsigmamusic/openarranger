@@ -587,3 +587,110 @@ h1 {
 	transform: translateY(4px);
 	filter: brightness(1.25);
 }
+
+/* CONTROLES (teclado / futuro pedal MIDI) */
+.controls-content {
+	color: #ddd;
+	max-width: 560px;
+}
+
+.controls-message {
+	color: #bbb;
+	font-size: 0.85rem;
+	line-height: 1.4;
+	min-height: 2.4em;
+}
+
+.controls-row {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.4rem 0.3rem;
+	border-bottom: 1px solid #333;
+	border-radius: 0.3rem;
+}
+
+.controls-row-learning {
+	background: rgba(255, 235, 59, 0.08);
+	outline: 1px solid #ffeb3b;
+}
+
+.controls-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.controls-badge {
+	min-width: 3.2rem;
+	text-align: center;
+	font-size: 0.85rem;
+	color: #111;
+	background: #ddd;
+	border-radius: 0.3rem;
+	padding: 0.25rem 0.4rem;
+	box-shadow: 0 2px 0 #888;
+	flex-shrink: 0;
+}
+
+.controls-badge-empty {
+	color: #777;
+	background: transparent;
+	box-shadow: none;
+	border: 1px dashed #555;
+}
+
+.controls-btn {
+	min-height: 2.5rem; /* alvo de toque confortável no celular */
+	font-family: inherit;
+	font-size: 0.8rem;
+	color: #ddd;
+	background: transparent;
+	border: 1px solid #777;
+	border-radius: 0.3rem;
+	padding: 0.3rem 0.7rem;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.controls-btn:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+
+.controls-btn-learning {
+	color: #111;
+	background: #ffeb3b;
+	border-color: #ffeb3b;
+	animation: pulse-queued 1s infinite;
+}
+
+.controls-btn-clear {
+	color: #e57373;
+	border-color: #e57373;
+}
+
+.controls-btn.armed {
+	color: #fff;
+	background: #c62828;
+	border-color: #c62828;
+}
+
+.controls-footer {
+	display: flex;
+	gap: 0.6rem;
+	justify-content: space-between;
+	margin-top: 1rem;
+}
+
+/* Pisca no botão da tela quando o comando vem do teclado/pedal */
+@keyframes control-flash {
+	0%   { filter: brightness(1.9); }
+	100% { filter: brightness(1); }
+}
+
+.control-flash {
+	animation: control-flash 0.22s ease-out;
+}

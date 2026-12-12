@@ -1,0 +1,453 @@
+// ==================================================================================================
+// CONTROLS — comandos externos: teclado do computador (e, em breve, pedal MIDI)
+// ==================================================================================================
+// A ideia: existe UM registro de comandos do app (Start/Stop, Fill In A, ReSync...). A tela, o
+// teclado e — quando houver um pedal para testar — o MIDI chamam os mesmos comandos, que por sua
+// vez chamam exatamente as mesmas funções que os botões da grade já chamavam. Nada de lógica
+// duplicada: comandar pelo teclado é idêntico a tocar no botão, com a mesma quantização.
+//
+// Cada comando guarda suas associações por fonte: { key: {...}, midi: {...} }. Hoje só a fonte
+// "key" existe; a "midi" já tem lugar reservado no formato salvo e no fluxo de aprendizado
+// (beginLearn/completeLearn), para o pedal entrar depois sem reescrever nada daqui.
+//
+// As associações ficam salvas no IndexedDB (mesma persistência de kits/styles): sem login,
+// sem nuvem, como manda a filosofia do projeto.
+
+import { state } from './state.js';
+import { dbLoad, dbSave } from './persistence.js';
+import { setStatus } from './ui.js';
+import { togglePlay } from './sample-player.js';
+import { requestSection, changeVariation } from './sections.js';
+import { requestResync } from './resync.js';
+import { processTap } from './tap-tempo.js';
+import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './recorder.js';
+
+const BINDINGS_KEY = 'controls:bindings:v1';
+
+// --------------------------------------------------------------------------------------------------
+// Registro de comandos
+// --------------------------------------------------------------------------------------------------
+// id: identificador estável (é o que fica salvo — não renomear depois de publicado).
+// flash: seletor do botão da tela que pisca quando o comando vem de fora, para o músico
+//        confirmar sem olhar duas vezes.
+// allowRepeat: segurar a tecla repete o comando (só faz sentido para BPM +/-).
+
+function bpmStep(delta) {
+	const base = (state.isRecording && state.isPlaying) ? (state.pendingBpm ?? state.bpm) : state.bpm;
+	requestBpmChange(base + delta);
+}
+
+function sectionCommand(section) {
+	return {
+		id: `section:${section}`,
+		label: section,
+		group: 'Seções',
+		flash: `.grid-container .btn[data-section="${section}"]`,
+		run: () => requestSection(section),
+	};
+}
+
+export const COMMANDS = [
+	{ id: 'transport:toggle', label: 'Start / Stop', group: 'Transporte', flash: '#btn-play', run: togglePlay },
+	{ id: 'transport:tap', label: 'Tap Tempo', group: 'Transporte', flash: '#beat-indicator', run: processTap },
+	{ id: 'bpm:plus', label: 'BPM +', group: 'Transporte', flash: '#bpm-plus', allowRepeat: true, run: () => bpmStep(1) },
+	{ id: 'bpm:minus', label: 'BPM −', group: 'Transporte', flash: '#bpm-minus', allowRepeat: true, run: () => bpmStep(-1) },
+	{ id: 'variation:minus', label: 'Variação −', group: 'Variações', flash: '#btn-var-minus', run: () => changeVariation(-1) },
+	{ id: 'variation:plus', label: 'Variação +', group: 'Variações', flash: '#btn-var-plus', run: () => changeVariation(1) },
+	{ id: 'resync', label: 'ReSync', group: 'Variações', flash: '#btn-resync', run: requestResync },
+	...['Intro A', 'Intro B', 'Intro C'].map(sectionCommand),
+	...['Fill In A', 'Fill In B', 'Fill In C', 'Fill In D'].map(sectionCommand),
+	...['Main A', 'Main B', 'Main C', 'Main D'].map(sectionCommand),
+	...['Ending A', 'Ending B', 'Ending C'].map(sectionCommand),
+	sectionCommand('Break'),
+	{ id: 'record:toggle', label: 'Gravar / parar e exportar', group: 'Gravação', flash: '#btn-record', run: toggleRecording },
+	{ id: 'record:play', label: 'Tocar última gravação', group: 'Gravação', flash: '#btn-play-recording', run: toggleRecordingPlayback },
+];
+
+const COMMAND_BY_ID = new Map(COMMANDS.map(c => [c.id, c]));
+
+// Mapa padrão: funciona de imediato para quem não quer configurar nada. Tudo pode ser
+// remapeado ou limpo na tela de Controles. A tecla é identificada pela POSIÇÃO física
+// (KeyboardEvent.code), então o mapa não quebra entre teclado ABNT e americano.
+const DEFAULT_KEY_BINDINGS = {
+	'transport:toggle': { code: 'Space', label: 'Espaço' },
+	'transport:tap': { code: 'KeyT', label: 'T' },
+	'bpm:plus': { code: 'Equal', label: '+' },
+	'bpm:minus': { code: 'Minus', label: '−' },
+	'variation:minus': { code: 'ArrowLeft', label: '←' },
+	'variation:plus': { code: 'ArrowRight', label: '→' },
+	'resync': { code: 'KeyR', label: 'R' },
+	'section:Main A': { code: 'Digit1', label: '1' },
+	'section:Main B': { code: 'Digit2', label: '2' },
+	'section:Main C': { code: 'Digit3', label: '3' },
+	'section:Main D': { code: 'Digit4', label: '4' },
+	'section:Fill In A': { code: 'Digit5', label: '5' },
+	'section:Fill In B': { code: 'Digit6', label: '6' },
+	'section:Fill In C': { code: 'Digit7', label: '7' },
+	'section:Fill In D': { code: 'Digit8', label: '8' },
+	'section:Break': { code: 'KeyB', label: 'B' },
+};
+
+// Teclas que não podem virar associação: Esc cancela o aprendizado, e modificadores
+// sozinhos não são um comando (combinações com Ctrl/Meta/Alt ficam fora: brigam com
+// atalhos do navegador e do sistema).
+const RESERVED_CODES = new Set([
+	'Escape',
+	'ShiftLeft', 'ShiftRight',
+	'ControlLeft', 'ControlRight',
+	'AltLeft', 'AltRight',
+	'MetaLeft', 'MetaRight',
+	'CapsLock', 'ContextMenu',
+]);
+
+// --------------------------------------------------------------------------------------------------
+// Estado das associações
+// --------------------------------------------------------------------------------------------------
+// bindings: { [commandId]: { key: {code,label}|null, midi: {...}|null } }
+
+let bindings = {};
+let learning = null; // { commandId, source, pendingConflict: {binding, fromId}|null }
+
+function defaultBindings() {
+	const result = {};
+	for (const cmd of COMMANDS) {
+		result[cmd.id] = { key: DEFAULT_KEY_BINDINGS[cmd.id] ?? null, midi: null };
+	}
+	return result;
+}
+
+function emptyBindings() {
+	const result = {};
+	for (const cmd of COMMANDS) result[cmd.id] = { key: null, midi: null };
+	return result;
+}
+
+/** Aceita só o formato esperado; qualquer lixo salvo vira "sem associação" em vez de quebrar o app. */
+function sanitizeBindings(saved) {
+	const result = emptyBindings();
+	if (!saved || typeof saved !== 'object') return result;
+	for (const cmd of COMMANDS) {
+		const entry = saved[cmd.id];
+		if (!entry || typeof entry !== 'object') continue;
+		const key = entry.key;
+		if (key && typeof key.code === 'string' && typeof key.label === 'string') {
+			result[cmd.id].key = { code: key.code, label: key.label };
+		}
+		// entry.midi é preservado como está: quando o pedal existir, o formato dele mora aqui.
+		if (entry.midi && typeof entry.midi === 'object') result[cmd.id].midi = entry.midi;
+	}
+	return result;
+}
+
+async function saveBindings() {
+	await dbSave(BINDINGS_KEY, bindings);
+}
+
+// --------------------------------------------------------------------------------------------------
+// Despacho de comandos (a porta única: tela, teclado e futuro pedal passam por aqui)
+// --------------------------------------------------------------------------------------------------
+
+function flashButton(selector) {
+	if (!selector) return;
+	const el = document.querySelector(selector);
+	if (!el) return;
+	el.classList.remove('control-flash');
+	// Reinicia a animação mesmo se o mesmo comando vier duas vezes seguidas.
+	void el.offsetWidth;
+	el.classList.add('control-flash');
+	setTimeout(() => el.classList.remove('control-flash'), 220);
+}
+
+/** Executa um comando pelo id. Retorna false se o id não existir. */
+export function dispatchCommand(commandId) {
+	const cmd = COMMAND_BY_ID.get(commandId);
+	if (!cmd) return false;
+	flashButton(cmd.flash);
+	cmd.run();
+	return true;
+}
+
+/** Acha qual comando está associado a uma entrada (ex.: uma tecla). Null se nenhum. */
+function findCommandByBinding(source, binding) {
+	if (!binding) return null;
+	for (const cmd of COMMANDS) {
+		const current = bindings[cmd.id]?.[source];
+		if (!current) continue;
+		if (source === 'key' && current.code === binding.code) return cmd.id;
+		// Futuro (pedal): comparar kind/channel/number da mensagem MIDI aqui.
+	}
+	return null;
+}
+
+// --------------------------------------------------------------------------------------------------
+// Modo aprender
+// --------------------------------------------------------------------------------------------------
+
+/** Entra no modo leitura para o comando dado. source: 'key' hoje, 'midi' quando o pedal existir. */
+export function beginLearn(commandId, source = 'key') {
+	if (!COMMAND_BY_ID.has(commandId)) return;
+	learning = { commandId, source, pendingConflict: null };
+	renderControls();
+}
+
+export function cancelLearn() {
+	learning = null;
+	renderControls();
+}
+
+/**
+ * Completa o aprendizado com a entrada capturada (tecla hoje, mensagem MIDI amanhã).
+ * Se a entrada já pertencer a outro comando, nada é roubado em silêncio: a primeira
+ * chamada só avisa o conflito; chamar de novo com a mesma entrada confirma a troca.
+ * Retorna 'saved' | 'conflict' | 'ignored'.
+ */
+export function completeLearn(source, binding) {
+	if (!learning || learning.source !== source || !binding) return 'ignored';
+	const { commandId } = learning;
+
+	const ownerId = findCommandByBinding(source, binding);
+	if (ownerId && ownerId !== commandId) {
+		const pending = learning.pendingConflict;
+		const sameAsPending = pending
+			&& pending.fromId === ownerId
+			&& pending.binding.code === binding.code;
+		if (!sameAsPending) {
+			learning.pendingConflict = { binding, fromId: ownerId };
+			renderControls();
+			return 'conflict';
+		}
+		bindings[ownerId][source] = null; // troca confirmada: libera a tecla da função antiga
+	}
+
+	bindings[commandId][source] = binding;
+	learning = null;
+	saveBindings();
+	renderControls();
+	return 'saved';
+}
+
+// --------------------------------------------------------------------------------------------------
+// Teclado
+// --------------------------------------------------------------------------------------------------
+
+const CODE_LABELS = {
+	Space: 'Espaço',
+	ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
+	Enter: 'Enter', NumpadEnter: 'Enter (num)',
+	Backspace: 'Backspace', Delete: 'Delete', Insert: 'Insert',
+	Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
+	Tab: 'Tab',
+	Equal: '+', Minus: '−',
+};
+
+function keyLabel(e) {
+	if (CODE_LABELS[e.code]) return CODE_LABELS[e.code];
+	if (e.code.startsWith('Key')) return e.code.slice(3);
+	if (e.code.startsWith('Digit')) return e.code.slice(5);
+	if (e.code.startsWith('Numpad')) return `${e.code.slice(6)} (num)`;
+	return e.key && e.key.length === 1 ? e.key.toUpperCase() : e.code;
+}
+
+function isTypingTarget(target) {
+	if (!target || typeof target !== 'object') return false;
+	const tag = target.tagName;
+	return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || target.isContentEditable === true;
+}
+
+function isControlsOpen() {
+	return document.getElementById('controls-modal')?.style.display === 'flex';
+}
+
+function onKeyDown(e) {
+	// Modo leitura: a próxima tecla válida vira a associação (Esc cancela).
+	if (learning?.source === 'key') {
+		if (e.code === 'Escape') {
+			e.preventDefault();
+			cancelLearn();
+			return;
+		}
+		if (RESERVED_CODES.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return; // continua esperando
+		e.preventDefault();
+		completeLearn('key', { code: e.code, label: keyLabel(e) });
+		return;
+	}
+
+	// Com a tela de Controles aberta (sem estar aprendendo), o teclado não comanda o app;
+	// Esc só fecha a tela. Evita tocar música sem querer enquanto configura.
+	if (isControlsOpen()) {
+		if (e.code === 'Escape') {
+			e.preventDefault();
+			closeControls();
+		}
+		return;
+	}
+
+	// Digitando no campo de BPM ou usando um select: as teclas são do campo, não do app.
+	if (isTypingTarget(e.target)) return;
+	if (e.ctrlKey || e.metaKey || e.altKey) return; // atalhos do navegador/sistema ficam em paz
+
+	const commandId = findCommandByBinding('key', { code: e.code });
+	if (!commandId) return;
+
+	// Tecla associada: o app assume. Isso também impede o Espaço de rolar a página ou
+	// "clicar" no botão que ficou focado depois de um toque/clique.
+	e.preventDefault();
+	const cmd = COMMAND_BY_ID.get(commandId);
+	if (e.repeat && !cmd.allowRepeat) return; // segurar a tecla não dispara Fill em loop
+	dispatchCommand(commandId);
+}
+
+// --------------------------------------------------------------------------------------------------
+// Tela de Controles
+// --------------------------------------------------------------------------------------------------
+
+const $ = id => document.getElementById(id);
+
+function setControlsMessage(msg) {
+	const el = $('controls-message');
+	if (el) el.textContent = msg;
+}
+
+function buildRow(cmd) {
+	const row = document.createElement('div');
+	row.className = 'controls-row';
+
+	const name = document.createElement('span');
+	name.className = 'controls-name';
+	name.textContent = cmd.label;
+	row.appendChild(name);
+
+	const key = bindings[cmd.id]?.key;
+	const badge = document.createElement('span');
+	badge.className = 'controls-badge' + (key ? '' : ' controls-badge-empty');
+	badge.textContent = key ? key.label : '—';
+	row.appendChild(badge);
+
+	const isLearningThis = learning?.commandId === cmd.id && learning?.source === 'key';
+	const learnBtn = document.createElement('button');
+	learnBtn.type = 'button';
+	learnBtn.className = 'controls-btn' + (isLearningThis ? ' controls-btn-learning' : '');
+	learnBtn.textContent = isLearningThis ? 'Pressione uma tecla…' : 'Aprender';
+	learnBtn.addEventListener('click', () => {
+		if (isLearningThis) cancelLearn();
+		else beginLearn(cmd.id, 'key');
+	});
+	row.appendChild(learnBtn);
+
+	const clearBtn = document.createElement('button');
+	clearBtn.type = 'button';
+	clearBtn.className = 'controls-btn controls-btn-clear';
+	clearBtn.textContent = '×';
+	clearBtn.title = `Limpar tecla de ${cmd.label}`;
+	clearBtn.disabled = !key;
+	clearBtn.addEventListener('click', () => {
+		bindings[cmd.id].key = null;
+		if (learning?.commandId === cmd.id) learning = null;
+		saveBindings();
+		renderControls();
+	});
+	row.appendChild(clearBtn);
+
+	if (isLearningThis) row.classList.add('controls-row-learning');
+	return row;
+}
+
+/** Redesenha a lista de funções e a mensagem de orientação/conflito. */
+export function renderControls() {
+	const list = $('controls-list');
+	if (!list) return;
+	list.replaceChildren();
+
+	let lastGroup = null;
+	for (const cmd of COMMANDS) {
+		if (cmd.group !== lastGroup) {
+			lastGroup = cmd.group;
+			const title = document.createElement('h3');
+			title.className = 'library-title';
+			title.textContent = lastGroup;
+			list.appendChild(title);
+		}
+		list.appendChild(buildRow(cmd));
+	}
+
+	if (learning?.pendingConflict) {
+		const from = COMMAND_BY_ID.get(learning.pendingConflict.fromId);
+		const target = COMMAND_BY_ID.get(learning.commandId);
+		setControlsMessage(
+			`A tecla ${learning.pendingConflict.binding.label} já é de “${from.label}”. ` +
+			`Pressione de novo para passar para “${target.label}”, ou Esc para cancelar.`
+		);
+	} else if (learning) {
+		const target = COMMAND_BY_ID.get(learning.commandId);
+		setControlsMessage(`Pressione a tecla para “${target.label}” — Esc cancela.`);
+	} else {
+		setControlsMessage('Clique em Aprender e pressione a tecla que vai comandar cada função.');
+	}
+}
+
+export function openControls() {
+	learning = null;
+	renderControls();
+	$('controls-modal').style.display = 'flex';
+}
+
+export function closeControls() {
+	learning = null;
+	$('controls-modal').style.display = 'none';
+	// Tira o foco de qualquer botão da janela: assim Espaço/Enter voltam a ser só comandos.
+	document.activeElement?.blur?.();
+}
+
+/** Botões destrutivos em duas etapas (mesmo padrão da Biblioteca): primeiro arma, depois confirma. */
+function armableButton(id, armedText, action) {
+	const btn = $(id);
+	if (!btn) return;
+	const originalText = btn.textContent;
+	let timer = null;
+	btn.addEventListener('click', () => {
+		if (!btn.classList.contains('armed')) {
+			btn.classList.add('armed');
+			btn.textContent = armedText;
+			timer = setTimeout(() => {
+				btn.classList.remove('armed');
+				btn.textContent = originalText;
+			}, 3000);
+			return;
+		}
+		clearTimeout(timer);
+		btn.classList.remove('armed');
+		btn.textContent = originalText;
+		action();
+	});
+}
+
+// --------------------------------------------------------------------------------------------------
+// Inicialização
+// --------------------------------------------------------------------------------------------------
+
+/** Carrega as associações salvas (ou os padrões, na primeira vez) e liga o teclado. */
+export async function initControls() {
+	const saved = await dbLoad(BINDINGS_KEY);
+	bindings = saved ? sanitizeBindings(saved) : defaultBindings();
+
+	window.addEventListener('keydown', onKeyDown, true);
+
+	$('close-controls')?.addEventListener('click', closeControls);
+	$('controls-modal')?.addEventListener('click', e => {
+		if (e.target.id === 'controls-modal') closeControls(); // toque fora da caixa fecha
+	});
+	armableButton('controls-restore', 'Confirmar padrões?', () => {
+		bindings = defaultBindings();
+		learning = null;
+		saveBindings();
+		renderControls();
+		setStatus('Teclas restauradas para o padrão.');
+	});
+	armableButton('controls-clear-all', 'Confirmar limpar tudo?', () => {
+		bindings = emptyBindings();
+		learning = null;
+		saveBindings();
+		renderControls();
+		setStatus('Todas as teclas foram limpas.');
+	});
+}

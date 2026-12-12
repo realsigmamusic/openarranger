@@ -16,6 +16,7 @@ import { updateUI } from './ui.js';
 import { updateRecordUI } from './recorder.js';
 import { wireUpEvents } from './events.js';
 import { restoreLastSession } from './session.js';
+import { initControls } from './controls.js';
 
 /** Lê a versão do app a partir do service worker (sw.js) e mostra no cabeçalho. */
 async function loadAppVersion() {
@@ -26,6 +27,7 @@ async function loadAppVersion() {
 }
 
 wireUpEvents();
+initControls();
 updateUI();
 updateRecordUI();
 restoreLastSession();

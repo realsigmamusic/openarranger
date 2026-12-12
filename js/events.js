@@ -16,6 +16,7 @@ import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './re
 import { processTap } from './tap-tempo.js';
 import { requestResync } from './resync.js';
 import { requestSection, changeVariation } from './sections.js';
+import { openControls } from './controls.js';
 
 export function wireUpEvents() {
 	document.getElementById('volume-slider-rhythm').addEventListener('input', e => {
@@ -81,6 +82,7 @@ export function wireUpEvents() {
 	document.getElementById('btn-record').addEventListener('click', toggleRecording);
 	document.getElementById('btn-play-recording').addEventListener('click', toggleRecordingPlayback);
 	document.getElementById('btn-debug').addEventListener('click', showDebugInfo);
+	document.getElementById('btn-controls').addEventListener('click', openControls);
 	document.getElementById('btn-library').addEventListener('click', openLibrary);
 	document.getElementById('close-library').addEventListener('click', closeLibrary);
 	document.getElementById('library-modal').addEventListener('click', e => {

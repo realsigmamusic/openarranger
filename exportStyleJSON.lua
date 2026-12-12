@@ -86,7 +86,7 @@ end
 -- 1. LIMPEZA E PADRONIZAÇÃO DOS MARCADORES
 local retval, num_markers, num_regions = reaper.CountProjectMarkers(proj)
 
-for i = num_markers - 1, 0, -1 do
+for i = num_markers + num_regions - 1, 0, -1 do
   local retval, isrgn, pos, rgnend, name, markr_id = reaper.EnumProjectMarkers(i)
   if not isrgn then
     local normalized = normalize_marker_name(name)
@@ -102,13 +102,39 @@ end
 local markers = {}
 retval, num_markers, num_regions = reaper.CountProjectMarkers(proj)
 
-for i = 0, num_markers - 1 do
+-- A enumeração mistura marcadores e regiões no mesmo índice: percorrer o total.
+for i = 0, num_markers + num_regions - 1 do
   local retval, isrgn, pos, rgnend, name, markr_id = reaper.EnumProjectMarkers(i)
   if not isrgn and name ~= "" then
-    local _, measures = reaper.TimeMap2_timeToBeats(proj, pos)
-    local bar_num = math.floor(measures) + 1 
-    table.insert(markers, { name = name, bar = bar_num })
+    -- beats = posição dentro do compasso; measures = compassos completos antes dele.
+    local beats, measures, cml = reaper.TimeMap2_timeToBeats(proj, pos)
+    local bar_num = math.floor(measures) + 1
+    -- Marcador colado no fim do compasso (ex.: importado um fio antes da barra)
+    -- pertence ao compasso seguinte, não ao atual.
+    if cml and cml > 0 and beats > cml - 0.05 then
+      bar_num = bar_num + 1
+    end
+    table.insert(markers, { name = name, bar = bar_num, pos = pos })
   end
+end
+
+-- Sem confiar na ordem de enumeração: ordenar pela posição no projeto.
+table.sort(markers, function(a, b) return a.pos < b.pos end)
+
+-- Seções são sequenciais e têm no mínimo 1 compasso. Se dois marcadores caem
+-- no mesmo compasso (ex.: Intro A e Intro B ambos no compasso 14, gerando uma
+-- Intro A de comprimento zero), um compasso se perdeu na leitura: deslocar
+-- esse marcador e todos os seguintes, preservando o comprimento das seções.
+local bar_offset = 0
+local prev_bar = nil
+for _, m in ipairs(markers) do
+  m.bar = m.bar + bar_offset
+  if prev_bar and m.bar <= prev_bar then
+    local shift = (prev_bar + 1) - m.bar
+    bar_offset = bar_offset + shift
+    m.bar = m.bar + shift
+  end
+  prev_bar = m.bar
 end
 
 -- 2.5 BUSCA DE CANAIS MIDI UTILIZADOS
@@ -206,4 +232,5 @@ else
 end
 
 reaper.Undo_EndBlock("Exportar JSON do OpenArranger", -1)
+
 

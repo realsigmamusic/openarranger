@@ -1,7 +1,10 @@
 // ==================================================================================================
-// RESYNC — corrige o compasso ao vivo, sem parar a música e sem mexer no BPM
+// RESYNC — quebra o compasso no meio, sem parar a música e sem mexer no BPM
 // ==================================================================================================
-// A bateria termina o tempo (pulso) atual e o próximo tempo vira o "1" de um compasso novo.
+// O corte cai sempre na metade do compasso, arredondada para cima até o próximo pulso:
+// 4/4 -> 2/4, 2/4 -> 1/4, 3/4 -> 2/4, 6/8 -> 3/8, 12/8 -> 6/8, 9/8 -> 6/8.
+// Um único ponto de corte por compasso: apertou antes da metade, corta na metade;
+// apertou depois, nada acontece (erro seguro, nunca um 1/4 ou 3/4 acidental).
 // Aqui só se decide ONDE o compasso termina (state.resyncCutTick); quem executa o corte é o
 // scheduler, tratando-o como um "fim de compasso" (mesmo roteamento de seções, fila e gravação).
 
@@ -18,16 +21,19 @@ export function requestResync() {
 	const ctx = state.audioCtx;
 	const latency = ctx.outputLatency || ctx.baseLatency || 0;
 	const heardTick = secondsToTicks(ctx.currentTime - latency - state.barStartTime);
-	if (heardTick < 0) { setStatus('ReSync: já no último tempo.'); return; } // ainda ouvindo o fim do compasso anterior
+	if (heardTick < 0) { setStatus('ReSync: já passou da metade do compasso.'); return; } // ainda ouvindo o fim do compasso anterior
 
-	// Próxima fronteira de pulso depois do tempo ouvido (pulso = beatUnit do style).
+	// Metade do compasso, arredondada para cima até o próximo pulso (pulso = beatUnit do style).
+	// Em compassos de pulsos ímpares (3/4, 9/8) isso cai no pulso seguinte à metade exata.
 	const pulse = pulseTicks();
-	let k = Math.floor(heardTick / pulse) + 1;
-	let cut = Math.round(k * pulse);
-	// Notas já agendadas no áudio não dá pra recolher: se o scheduler já passou desse ponto, vai pro próximo pulso.
-	while (cut < state.barTickOffset) cut = Math.round(++k * pulse);
+	const cut = Math.round(Math.ceil((state.barLengthTicks / 2) / pulse) * pulse);
 
-	if (cut >= state.barLengthTicks) { setStatus('ReSync: já no último tempo.'); return; } // último tempo: não faz nada
+	// Já passou da metade (ou o scheduler já agendou notas além dela, que não dá pra
+	// recolher): não corta nada neste compasso, em vez de gerar um compasso torto.
+	if (heardTick >= cut || cut >= state.barLengthTicks || cut < state.barTickOffset) {
+		setStatus('ReSync: já passou da metade do compasso.');
+		return;
+	}
 
 	state.resyncCutTick = cut;
 	const ts = timeSigForTicks(cut);

@@ -1,10 +1,11 @@
-const CACHE_NAME = '2.7.0';
+const CACHE_NAME = '2.8.0';
 const ASSETS = [
 	'./',
 	'./index.html',
 	'./style.css',
 	'./js/app.js',
 	'./js/config.js',
+	'./js/controls.js',
 	'./js/events.js',
 	'./js/kit-loader.js',
 	'./js/library.js',

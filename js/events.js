@@ -15,7 +15,7 @@ import { applyKit, loadKitFile } from './kit-loader.js';
 import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './recorder.js';
 import { processTap } from './tap-tempo.js';
 import { requestResync } from './resync.js';
-import { requestSection, changeVariation } from './sections.js';
+import { requestSection, changeVariation, cancelTransition } from './sections.js';
 import { openControls } from './controls.js';
 
 export function wireUpEvents() {
@@ -40,6 +40,7 @@ export function wireUpEvents() {
 	});
 	document.getElementById('btn-play').addEventListener('click', togglePlay);
 	document.getElementById('btn-resync').addEventListener('click', requestResync);
+	document.getElementById('btn-cancel').addEventListener('click', cancelTransition);
 
 	const bpmInput = document.getElementById('bpm-display');
 

@@ -17,7 +17,7 @@ import { state } from './state.js';
 import { dbLoad, dbSave } from './persistence.js';
 import { setStatus } from './ui.js';
 import { togglePlay } from './sample-player.js';
-import { requestSection, changeVariation } from './sections.js';
+import { requestSection, changeVariation, cancelTransition } from './sections.js';
 import { requestResync } from './resync.js';
 import { processTap } from './tap-tempo.js';
 import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './recorder.js';
@@ -55,6 +55,7 @@ export const COMMANDS = [
 	{ id: 'variation:minus', label: 'Variação −', group: 'Variações', flash: '#btn-var-minus', run: () => changeVariation(-1) },
 	{ id: 'variation:plus', label: 'Variação +', group: 'Variações', flash: '#btn-var-plus', run: () => changeVariation(1) },
 	{ id: 'resync', label: 'ReSync', group: 'Variações', flash: '#btn-resync', run: requestResync },
+	{ id: 'cancel', label: 'Cancel', group: 'Variações', flash: '#btn-cancel', run: cancelTransition },
 	...['Intro A', 'Intro B', 'Intro C'].map(sectionCommand),
 	...['Fill In A', 'Fill In B', 'Fill In C', 'Fill In D'].map(sectionCommand),
 	...['Main A', 'Main B', 'Main C', 'Main D'].map(sectionCommand),
@@ -97,6 +98,7 @@ const DEFAULT_KEY_BINDINGS = {
 	'section:Fill In C': { code: 'KeyC', label: 'C' },
 	'section:Fill In D': { code: 'KeyV', label: 'V' },
 	'section:Break': { code: 'KeyB', label: 'B' },
+	'cancel': { code: 'KeyN', label: 'N' },
 };
 
 // Teclas que não podem virar associação: Esc cancela o aprendizado, e modificadores
@@ -139,7 +141,11 @@ function sanitizeBindings(saved) {
 	if (!saved || typeof saved !== 'object') return result;
 	for (const cmd of COMMANDS) {
 		const entry = saved[cmd.id];
-		if (!entry || typeof entry !== 'object') continue;
+		if (!entry || typeof entry !== 'object') {
+			// Comando novo (ex.: Cancel) em associações salvas antigas: entra com o padrão.
+			result[cmd.id].key = DEFAULT_KEY_BINDINGS[cmd.id] ?? null;
+			continue;
+		}
 		const key = entry.key;
 		if (key && typeof key.code === 'string' && typeof key.label === 'string') {
 			result[cmd.id].key = { code: key.code, label: key.label };

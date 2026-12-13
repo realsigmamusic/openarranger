@@ -33,6 +33,7 @@ export function startBar(sectionName, barIndexInSection, startTime, entryTick = 
 	state.currentSection = sectionName;
 	state.currentBarIndexInSection = barIndexInSection;
 	state.resyncCutTick = null; // um ReSync pendente vale só para o compasso em que foi pedido
+	state.cancelExit = false;   // saída de emergência já executada (ou seção nova começou)
 
 	// Se a gravação está armada, só começa efetivamente num início de compasso "de verdade"
 	// (entryTick 0) — garante que o tick 0 do MIDI exportado caia exatamente no grid.
@@ -170,16 +171,18 @@ export function scheduler() {
 			}
 		}
 
-		// Quantização só se aplica a Fills - todo o resto usa 'measure'
+		// Quantização só se aplica a Fills - todo o resto usa 'measure'.
+		// Cancel durante uma transição é emergência: sai no próximo pulso, sem consultar o select.
 		const isFill = userQueued && userQueued.startsWith('Fill ');
 		// Com ReSync pendente, o Fill espera o novo "1" em vez da fronteira de quantização
-		const activeQuant = (isFill && state.resyncCutTick === null) ? state.quantization : 'measure';
+		const activeQuant = state.cancelExit ? 'beat'
+			: ((isFill && state.resyncCutTick === null) ? state.quantization : 'measure');
 
 		// Decide se é hora de trocar agora
 		const shouldTransition = isMeasureEnd || (
 			userQueued && (
 				(activeQuant === 'half' && isHalfEnd) ||
-				(activeQuant === 'beat' && isBeatEnd) ||
+				(activeQuant === 'beat' && (isBeatEnd || isHalfEnd)) ||
 				(activeQuant === 'immediate' && isImmediate)
 			)
 		);

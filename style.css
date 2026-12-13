@@ -555,6 +555,24 @@ h1 {
 	outline: 3px solid #ffeb3b;
 }
 
+/* CANCEL */
+.cancel-btn {
+	background: #6a1b9a;
+	color: white;
+	border: none;
+	border-radius: 0.5rem;
+	font-weight: bold;
+	font-size: 1rem;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 0.1s;
+}
+
+.cancel-btn:active {
+	transform: translateY(4px);
+	filter: brightness(1.2);
+}
+
 /* VARIAÇÃO + / − */
 .var-btn {
 	background: #37474f;

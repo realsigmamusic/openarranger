@@ -24,6 +24,7 @@ export const state = {
 	quantization: 'half',        // 'measure' | 'half' | 'beat' | 'immediate'
 	returnSection: 'Main A',     // memória do Break: pra qual Main voltar
 	repeatCurrent: false,        // usuário clicou na seção ativa → repetir do compasso 1
+	cancelExit: false,           // Cancel durante uma transição: sair no próximo pulso para a Main
 
 	// --- Kits (drumkits / samples) ---
 	kitBuffers: {},              // Rhythm: nota MIDI → AudioBuffer

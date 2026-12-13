@@ -8,6 +8,7 @@
 
 import { state } from './state.js';
 import {
+	autoRoute,
 	getSectionLetter,
 	resolveFillSection,
 	resolveFillButtonTarget,
@@ -156,4 +157,54 @@ export function changeVariation(step) {
 		return;
 	}
 	setStatus('Este style tem só uma variação.');
+}
+
+/**
+ * Botão Cancel: o "arrependi" do palco.
+ * 1) Transição enfileirada ainda não entrou → cancela a fila, continua na seção atual.
+ * 2) Fill/Break/Intro/Ending já tocando → sai no próximo pulso para a Main de destino,
+ *    entrando nela no tempo correspondente (emergência não espera meio compasso).
+ * 3) Main tocando sem nada enfileirado → não faz nada.
+ */
+export function cancelTransition() {
+	if (!state.isPlaying) { setStatus('Cancel: só funciona com a música tocando.'); return; }
+
+	const current = state.currentSection;
+	const isTransitionSection = current.startsWith('Fill In ') || current.startsWith('Intro ') ||
+		current.startsWith('Ending ') || current === 'Break' || /^Break [A-D]$/.test(current);
+
+	if (state.cancelExit) { setStatus('Cancel: já saindo da transição.'); return; }
+
+	if (isTransitionSection) {
+		// Destino: a Main que a música já estava indo tocar.
+		let dest = state.targetMain;
+		if (!dest) {
+			const auto = autoRoute(current);
+			dest = (auto && auto.startsWith('Main ')) ? auto : state.returnSection;
+		}
+		if (!dest || dest === current) { setStatus('Cancel: nada para cancelar.'); return; }
+		state.nextSection = dest;
+		state.targetMain = null;
+		state.repeatCurrent = false;
+		state.cancelExit = true; // scheduler: sair no próximo pulso, ignorando a quantização
+		vibrate([20, 40, 20]);
+		setStatus(`Cancel: saindo de ${current} para ${dest} no próximo tempo.`);
+		updateUI();
+		return;
+	}
+
+	const queued = (state.nextSection !== current) ? state.nextSection : null;
+	if (queued || state.repeatCurrent) {
+		const what = state.repeatCurrent ? `repetição de ${current}` : queued;
+		state.nextSection = current;
+		state.targetMain = null;
+		state.repeatCurrent = false;
+		state.cancelExit = false;
+		vibrate([20, 40, 20]);
+		setStatus(`Cancel: ${what} cancelado, continua em ${current}.`);
+		updateUI();
+		return;
+	}
+
+	setStatus('Cancel: nada para cancelar.');
 }

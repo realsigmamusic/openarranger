@@ -14,7 +14,7 @@ import { downloadBlob, timestampStr } from './utils.js';
 // Import "circular" com sample-player.js (que também importa deste arquivo). Isso é seguro em
 // módulos ES: as funções só são de fato chamadas depois que ambos os módulos já terminaram de
 // carregar, então os bindings já estão resolvidos.
-import { initAudio, togglePlay } from './sample-player.js';
+import { initAudio, togglePlay, playRegion } from './sample-player.js';
 
 const ICON_RECORD = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-record-fill" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 13A5 5 0 1 0 8 3a5 5 0 0 0 0 10"/></svg>';
 const ICON_STOP = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stop-fill" viewBox="0 0 16 16"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"/></svg>';
@@ -147,19 +147,8 @@ export function exportRecordingAsMidi() {
 
 /** Agenda uma nota gravada para tocar de novo, reaproveitando os samples já carregados. */
 function scheduleRecordedNote(ev, when) {
-	const buffersObj = ev.role === 'rhythm' ? state.kitBuffers : state.kitBuffersSub;
-	const loaded = ev.role === 'rhythm' ? state.kitLoaded : state.kitLoadedSub;
-	const destGain = ev.role === 'rhythm' ? state.masterGain : state.masterGainSub;
-	if (!loaded || !buffersObj[ev.note] || !destGain) return null;
-
-	const src = state.audioCtx.createBufferSource();
-	const gain = state.audioCtx.createGain();
-	src.buffer = buffersObj[ev.note];
-	gain.gain.setValueAtTime(Math.pow(ev.velocity / 127, 2), when);
-	src.connect(gain);
-	gain.connect(destGain);
-	src.start(when);
-	return src;
+	// Mesmo caminho do ao vivo: volume/tune/group/loop da region valem também no playback
+	return playRegion(ev.role, ev.note, ev.velocity, when);
 }
 
 /** Toca a última gravação de volta, do início ao fim. */

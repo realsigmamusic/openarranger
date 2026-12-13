@@ -29,6 +29,8 @@ export const state = {
 	// --- Kits (drumkits / samples) ---
 	kitBuffers: {},              // Rhythm: nota MIDI → AudioBuffer
 	kitBuffersSub: {},           // SubRhythm: nota MIDI → AudioBuffer
+	kitRegions: {},              // Rhythm: nota MIDI → parâmetros SFZ da region (volume, tune, group, loop...)
+	kitRegionsSub: {},           // SubRhythm: nota MIDI → parâmetros SFZ da region
 	kits: [],                    // array de { name, sfzNames, zip }
 	activeKitIndex: -1,
 	activeSfzIndex: 0,           // SFZ ativo no select Rhythm

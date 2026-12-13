@@ -1,11 +1,18 @@
 // ==================================================================================================
-// SFZ PARSER — leitura do formato SFZ (mapeamento nota MIDI → arquivo de sample)
+// SFZ PARSER — leitura do formato SFZ (mapeamento nota MIDI → region)
 // ==================================================================================================
 // Funções puras, sem dependência de state ou DOM.
 
 /**
- * Faz o parse de um arquivo .sfz e devolve um mapa { notaMidi: caminhoDoSample }.
+ * Faz o parse de um arquivo .sfz e devolve um mapa { notaMidi: region }, onde region é
+ * { sample, volume, tune, group, offBy, loopMode, loopStart, loopEnd }:
+ * - volume: ganho em dB (opcode volume, somando global/group/region e as variantes
+ *   master_volume/group_volume, como nos players SFZ);
+ * - tune: afinação em cents (opcode tune, também somando os níveis);
+ * - group/offBy: grupo de choke (off_by corta as vozes do grupo indicado);
+ * - loopMode/loopStart/loopEnd: loop_mode e pontos de loop em frames do sample.
  * Suporta blocos <global>, <group> e <region> com herança de opcodes entre eles.
+ * Uma region por nota: se houver mais de uma na mesma nota, vale a última.
  */
 export function parseSFZ(text) {
 	const mapping = {};
@@ -17,6 +24,7 @@ export function parseSFZ(text) {
 	let match;
 
 	let globalOpcodes = {};
+	let masterOpcodes = {};
 	let groupOpcodes = {};
 
 	// Parse opcodes de forma robusta: tokeniza por "palavra=" para não truncar
@@ -38,16 +46,35 @@ export function parseSFZ(text) {
 		return opcodes;
 	}
 
+	// Número de um opcode, ou null se ausente/inválido
+	function num(opcodes, key) {
+		if (opcodes[key] === undefined) return null;
+		const n = parseFloat(opcodes[key]);
+		return Number.isFinite(n) ? n : null;
+	}
+
+	// Soma um opcode de ganho/afinação nos três níveis (global + group + region),
+	// aceitando as variantes master_*/group_* em qualquer nível
+	function sumLevels(levels, keys) {
+		let total = 0;
+		for (const opcodes of levels) {
+			for (const key of keys) total += num(opcodes, key) ?? 0;
+		}
+		return total;
+	}
+
 	while ((match = blockRe.exec(text)) !== null) {
 		const blockType = match[1].toLowerCase();
 		const body = match[2];
 		const opcodes = parseOpcodes(body);
 
 		if (blockType === 'global') { globalOpcodes = opcodes; continue; }
-		if (blockType === 'group') { groupOpcodes = { ...globalOpcodes, ...opcodes }; continue; }
+		if (blockType === 'master') { masterOpcodes = opcodes; groupOpcodes = {}; continue; }
+		if (blockType === 'group') { groupOpcodes = opcodes; continue; }
 
 		if (blockType === 'region') {
-			const merged = { ...globalOpcodes, ...groupOpcodes, ...opcodes };
+			const levels = [globalOpcodes, masterOpcodes, groupOpcodes, opcodes];
+			const merged = { ...globalOpcodes, ...masterOpcodes, ...groupOpcodes, ...opcodes };
 			const sample = merged['sample']?.replace(/['"]/g, '').trim();
 			if (!sample) continue;
 
@@ -55,8 +82,18 @@ export function parseSFZ(text) {
 			if (merged['key'] !== undefined) note = parseMidiNote(merged['key']);
 			if (note === null && merged['pitch_keycenter'] !== undefined) note = parseMidiNote(merged['pitch_keycenter']);
 			if (note === null && merged['lokey'] !== undefined) note = parseMidiNote(merged['lokey']);
+			if (note === null) continue;
 
-			if (note !== null) mapping[note] = sample;
+			mapping[note] = {
+				sample,
+				volume: sumLevels(levels, ['volume', 'master_volume', 'group_volume']),
+				tune: sumLevels(levels, ['tune', 'master_tune', 'group_tune']),
+				group: num(merged, 'group'),
+				offBy: num(merged, 'off_by'),
+				loopMode: (merged['loop_mode'] ?? 'no_loop').toLowerCase(),
+				loopStart: num(merged, 'loop_start'),
+				loopEnd: num(merged, 'loop_end'),
+			};
 		}
 	}
 

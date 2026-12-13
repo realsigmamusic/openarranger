@@ -60,7 +60,7 @@ export function removeKit(index) {
 	state.kits.splice(index, 1);
 
 	if (state.kits.length === 0) {
-		for (const buffers of [state.kitBuffers, state.kitBuffersSub]) {
+		for (const buffers of [state.kitBuffers, state.kitBuffersSub, state.kitRegions, state.kitRegionsSub]) {
 			Object.keys(buffers).forEach(k => delete buffers[k]);
 		}
 		state.kitLoaded = false; state.kitLoadedSub = false;
@@ -73,11 +73,38 @@ export function removeKit(index) {
 	updateKitSelect(-1, keep);
 }
 
+/**
+ * Taxa de amostragem original de um arquivo WAV/FLAC, lida do cabeçalho.
+ * Os pontos de loop do SFZ são em frames do arquivo original, mas o decodeAudioData
+ * reamostra para a taxa do AudioContext — sem a taxa original, o loop cairia no lugar errado.
+ * Retorna null se não reconhecer o formato (aí o player assume a taxa do buffer).
+ */
+function originalSampleRate(arrayBuffer) {
+	const bytes = new Uint8Array(arrayBuffer);
+	const view = new DataView(arrayBuffer);
+	const tag = (offset, length) => String.fromCharCode(...bytes.slice(offset, offset + length));
+	if (bytes.length >= 44 && tag(0, 4) === 'RIFF' && tag(8, 4) === 'WAVE') {
+		// Procura o chunk "fmt " (nem sempre é o primeiro)
+		for (let offset = 12; offset + 8 <= bytes.length;) {
+			const size = view.getUint32(offset + 4, true);
+			if (tag(offset, 4) === 'fmt ' && size >= 16) return view.getUint32(offset + 12, true);
+			offset += 8 + size + (size % 2);
+		}
+	}
+	if (bytes.length >= 42 && tag(0, 4) === 'fLaC') {
+		// STREAMINFO: sample rate são 20 bits a partir do byte 18
+		const rate = (bytes[18] << 12) | (bytes[19] << 4) | (bytes[20] >> 4);
+		if (rate > 0) return rate;
+	}
+	return null;
+}
+
 /** Decodifica os samples de um SFZ específico e os disponibiliza para o canal Rhythm ou SubRhythm. */
 export async function applyKit(kitIndex, sfzIndex = 0, role = 'rhythm') {
 	if (kitIndex < 0 || kitIndex >= state.kits.length) return;
 
 	const buffersObj = role === 'rhythm' ? state.kitBuffers : state.kitBuffersSub;
+	const regionsObj = role === 'rhythm' ? state.kitRegions : state.kitRegionsSub;
 	state.activeKitIndex = kitIndex;
 	if (role === 'rhythm') state.activeSfzIndex = sfzIndex;
 	else state.activeSfzIndexSub = sfzIndex;
@@ -87,17 +114,23 @@ export async function applyKit(kitIndex, sfzIndex = 0, role = 'rhythm') {
 	if (!sfzEntry) return;
 
 	Object.keys(buffersObj).forEach(k => delete buffersObj[k]);
+	Object.keys(regionsObj).forEach(k => delete regionsObj[k]);
 
 	const mapping = parseSFZ(await sfzEntry.async('string'));
 	let loaded = 0;
 
-	for (const [note, path] of Object.entries(mapping)) {
+	for (const [note, region] of Object.entries(mapping)) {
+		const path = region.sample;
 		const targetName = path.replace(/\\/g, '/').split('/').pop().toLowerCase();
 		const entryKey = Object.keys(kit.zip.files).find(k => k.toLowerCase().endsWith(targetName));
 		const entry = kit.zip.files[entryKey];
 		if (!entry) { console.warn('Sample não encontrado:', path); continue; }
 		try {
-			buffersObj[note] = await state.audioCtx.decodeAudioData(await entry.async('arraybuffer'));
+			const arrayBuffer = await entry.async('arraybuffer');
+			// Lê a taxa ANTES de decodificar: o decodeAudioData detacha o ArrayBuffer
+			const sampleRate = originalSampleRate(arrayBuffer);
+			buffersObj[note] = await state.audioCtx.decodeAudioData(arrayBuffer);
+			regionsObj[note] = { ...region, sampleRate };
 			loaded++;
 		} catch (e) { console.warn('Erro ao decodificar:', path, e); }
 	}

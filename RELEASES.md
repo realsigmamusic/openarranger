@@ -33,6 +33,27 @@
 
 # Versões anteriores
 
+## v2.9.0 — Botão Cancel
+
+**Título:** `OpenArranger v2.9.0 — Botão Cancel`
+
+```markdown
+## Novidades
+- **Botão Cancel:** o botão de "arrependi" do palco. Se uma virada, Intro, Ending ou Break foi enfileirado por engano, o Cancel desfaz antes de entrar. E se a virada já entrou atrasada, apertar Cancel sai dela no próximo tempo e volta para a Main no tempo correspondente, sem perder a sincronia — o estrago fica limitado a um tempo. No teclado, a tecla padrão é **N**, e dá para remapear no modo Learn como qualquer outro comando.
+
+## Melhorias
+- **ReSync na metade do compasso:** o ReSync agora quebra o compasso sempre no meio — em 4/4, vira um compasso de 2/4. A janela para acertar ficou bem maior tocando, e apertar depois da metade não corta nada: nada de compasso de 1/4 ou 3/4 acidental para consertar no meio da música. Vale para qualquer fórmula: 3/4 vira 2/4, 6/8 vira 3/8, 12/8 vira 6/8.
+
+## Correções
+- Corrigido o foco preso nas caixas de seleção: depois de trocar o ritmo, um kit ou a quantização, o teclado volta a responder na hora — o Espaço toca sem precisar clicar em um botão antes.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 2.9.0.
+- Compatível com `.style`, `.kit`, gravações e associações de teclado existentes. Quem já usa o teclado recebe a tecla **N** do Cancel automaticamente, sem perder o mapa próprio.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.8.0...v2.9.0
+```
+
 ## v2.8.0 — Controle pelo teclado
 
 **Título:** `OpenArranger v2.8.0 — Controle pelo teclado do computador`

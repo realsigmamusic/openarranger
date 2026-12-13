@@ -4,7 +4,7 @@
 
 # OpenArranger
 
-Ferramenta de acompanhamento musical open-source, web-based e offline-first para performances ao vivo — agora com **controle pelo teclado do computador**, além de gravação e exportação MIDI.
+Ferramenta de acompanhamento musical open-source, web-based e offline-first para performances ao vivo — agora com **botão Cancel** para desfazer transições ao vivo, **controle pelo teclado do computador**, além de gravação e exportação MIDI.
 
 ## Sumário
 
@@ -12,6 +12,7 @@ Ferramenta de acompanhamento musical open-source, web-based e offline-first para
 - [Principais Recursos](#principais-recursos)
 - [Gravação e Exportação MIDI](#gravação-e-exportação-midi)
 - [ReSync](#resync)
+- [Cancel](#cancel)
 - [Controle pelo Teclado](#controle-pelo-teclado)
 - [Kit de Som (`.kit`)](#kit-de-som-kit)
 - [Estilo (`.style`)](#estilo-style)
@@ -28,7 +29,8 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com **zero lat
 
 - **Interface focada em performance:** grade vertical ampla e ergonômica, otimizada para dispositivos móveis em ambiente de palco
 - **Quantização dinâmica:** transições no grid (compassos inteiros, metade ou ¼)
-- **ReSync:** corrige o compasso ao vivo com um toque, sem parar a música e sem mexer no BPM
+- **ReSync:** quebra o compasso na metade ao vivo com um toque (4/4 vira 2/4), sem parar a música e sem mexer no BPM
+- **Cancel:** desfaz uma transição enfileirada por engano — e se a virada já entrou atrasada, sai dela no próximo tempo e volta para a Main sem perder a sincronia
 - **Variação + / −:** navega entre as variações A → B → C → D (circular) com dois botões, executando a virada (Fill In) da variação de destino; parado, apenas seleciona a Main
 - **Motor de ritmo duplo:** canais independentes para Ritmo Principal e Sub-Ritmo, cada um com seleção de kit e controle de volume
 - **Motor de áudio com zero latência:** Web Audio API sincronizado
@@ -58,18 +60,29 @@ Mudanças de BPM feitas durante a gravação respeitam a quantização escolhida
 
 Botão grande (embaixo, entre o Break e o Start) que corrige o compasso ao vivo, sem parar a música e sem mexer no BPM — útil quando a cantora entra errada ou a música quebra o compasso (ex.: um 2/4 no meio de um 4/4).
 
-- A bateria termina o tempo atual e o próximo tempo vira o "1" de um compasso novo; o corte respeita o grid (sempre um número inteiro de tempos).
-- Apertar no tempo 1, 2 ou 3 gera um compasso de 1, 2 ou 3 tempos (1/4, 2/4, 3/4). Apertar no último tempo não faz nada.
+- O corte é sempre na **metade do compasso**, arredondada para cima até o próximo pulso: em 4/4 o compasso vira 2/4, em 3/4 vira 2/4, em 6/8 vira 3/8, em 12/8 vira 6/8. A janela para acertar tocando é bem maior, e não existe compasso de 1/4 ou 3/4 acidental para consertar no meio da música.
+- Apertar **depois da metade** não corta nada: o botão avisa na barra de status e o compasso segue inteiro.
 - BPM e seção não mudam. Se houver Fill, Break ou Ending enfileirado, ele entra no novo "1".
 - Em seções com vários compassos, o compasso cortado conta como concluído e a música segue para o próximo; cortando o último, vale o fim normal da seção.
-- Em compassos compostos, o corte acontece no pulso definido por `beatUnit` (ex.: `"4."` em 6/8 gera 2 pulsos). Sem `beatUnit`, vale a semínima.
+- Em compassos compostos, o pulso é o definido por `beatUnit` (ex.: `"4."` em 6/8 gera 2 pulsos). Sem `beatUnit`, vale a semínima.
 - Na gravação MIDI, o compasso curto aparece de verdade: o arquivo registra a nova fórmula no início dele e a volta à fórmula original no compasso seguinte. Cada corte gera seu par de trocas; se dois cortes seguidos caem no mesmo instante, vale a última fórmula.
 
 **Observações**
 
 - O corte considera o tempo que você *ouve* (com a latência de saída do áudio descontada), não o que o app já agendou.
-- Notas já agendadas no áudio não podem ser recolhidas: se você apertar nos últimos ~100 ms de um tempo, o corte vai para o tempo seguinte. Se esse for o último tempo, o botão não faz nada e a barra de status avisa.
+- Notas já agendadas no áudio não podem ser recolhidas: se você apertar nos últimos ~100 ms antes da metade, o corte pode não acontecer e a barra de status avisa.
 - O ReSync só funciona com a música tocando.
+
+## Cancel
+
+Botão ao lado do Break, na fileira de performance: o botão de "arrependi" do palco. Com quantização de meio compasso ou compasso inteiro, um clique atrasado faz a virada entrar no compasso errado — o Cancel existe para esse momento.
+
+- **Transição enfileirada ainda não entrou** (Fill, Intro, Ending, Break ou repetição da seção): o Cancel desfaz a fila e a música continua na seção atual.
+- **A virada já entrou atrasada:** apertar Cancel sai dela no **próximo tempo** e entra na Main de destino no tempo correspondente, sem perder a sincronia com o BPM. Apertou no tempo 2 da virada, os tempos 3 e 4 já são Main. Vale também para Break, Intro e Ending — inclusive resgatar um Ending apertado por engano antes de a música parar.
+- Se a virada tinha variação de destino (ex.: Fill In AB indo para a Main B), o Cancel volta para a **Main B**: musicalmente a página já virou.
+- Sem nada para cancelar, o botão avisa e não faz nada. Apertar duas vezes não desfaz o cancelamento.
+- No teclado, a tecla padrão é **`N`** (ao lado do `B` do Break), remapeável no modo Learn como qualquer outro comando. Quem já tinha associações salvas recebe a tecla automaticamente, sem perder o mapa próprio.
+- O Cancel só funciona com a música tocando.
 
 ## Controle pelo Teclado
 
@@ -86,6 +99,7 @@ O app já vem com um mapa pensado para a ergonomia de um teclado de notebook: m�
 | `A` `S` `D` | Intro A / B / C |
 | `Z` `X` `C` `V` | Fill In A / B / C / D |
 | `B` | Break |
+| `N` | Cancel |
 | `←` / `→` | Variação − / + |
 | `↑` / `↓` | BPM + / − |
 | `;` | Tap Tempo |
@@ -99,7 +113,7 @@ No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**
 - Se a tecla já pertencer a outra função, o app avisa e só troca se você pressionar a mesma tecla de novo — nada é substituído em silêncio. `Esc` cancela o aprendizado.
 - Dá para limpar a tecla de uma função, limpar todas ou restaurar o mapa padrão.
 - As teclas `;` e `/` funcionam tanto em teclado **ABNT2** quanto americano.
-- Enquanto você digita no campo de BPM ou usa um seletor, as teclas não comandam o app. Segurar uma tecla não dispara a função repetida (exceto BPM +/−, onde repetir é útil).
+- Enquanto você digita no campo de BPM, as teclas não comandam o app. Depois de usar um seletor (ritmo, kit, quantização), o foco volta para a página e o teclado responde na hora. Segurar uma tecla não dispara a função repetida (exceto BPM +/−, onde repetir é útil).
 
 ## Kit de Som (.kit)
 

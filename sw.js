@@ -1,4 +1,4 @@
-const CACHE_NAME = '2.8.2';
+const CACHE_NAME = '2.9.0';
 const ASSETS = [
 	'./',
 	'./index.html',

@@ -178,9 +178,20 @@ export function showDebugInfo() {
 		? Math.ceil(Math.max(...state.styleMidiEvents.map(e => e.tick)) / state.barLengthTicks)
 		: '?';
 
+	const sd = state.styleData || {};
+	const kitAtual = (id) => document.getElementById(id)?.selectedOptions?.[0]?.textContent?.trim() || '—';
 	let info = `Nome: ${state.styleName}\n`;
-	info += `PPQ: ${state.stylePPQ}\nFórmula de compasso: ${state.beatsPerBar}/${state.beatType}\nTicks por compasso: ${state.barLengthTicks}\n`;
-	info += `Total de eventos: ${state.styleMidiEvents.length}\nCompassos no arquivo: ${totalBars}\n\n`;
+	info += `BPM do style: ${sd.bpm ?? '—'} (atual: ${state.bpm})\n`;
+	info += `Fórmula de compasso: ${state.beatsPerBar}/${state.beatType}\n`;
+	info += `beatUnit: ${sd.beatUnit ?? '— (semínima)'} (fator ${state.beatUnitFactor})\n`;
+	info += `Rhythm: canal ${sd.Rhythm ?? (state.drumChannels[0] + 1)}\n`;
+	info += `subRhythm: ${sd.subRhythm !== undefined ? `canal ${sd.subRhythm}` : '—'}\n`;
+	info += `RhythmKit: ${sd.RhythmKit ?? '—'}\n`;
+	info += `subRhythmKit: ${sd.subRhythmKit ?? '—'}\n`;
+	info += `Kit Rhythm atual: ${kitAtual('kit-select-rhythm')}\n`;
+	info += `Kit SubRhythm atual: ${kitAtual('kit-select-sub')}\n`;
+	info += `PPQ: ${state.stylePPQ}\nTicks por compasso: ${state.barLengthTicks}\n`;
+	info += `Eventos Rhythm: ${state.styleMidiEvents.length} | SubRhythm: ${state.styleMidiEventsSub?.length ?? 0}\nCompassos no arquivo: ${totalBars}\n\n`;
 	info += `${'-'.repeat(40)}\nSEÇÕES\n${'-'.repeat(40)}\n\n`;
 
 	for (const [name, def] of Object.entries(state.styleData.sections || {})) {

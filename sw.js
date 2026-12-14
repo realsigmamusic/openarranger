@@ -1,4 +1,4 @@
-const CACHE_NAME = '2.10.0';
+const CACHE_NAME = '3.0.0';
 const ASSETS = [
 	'./',
 	'./index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
 	'./js/events.js',
 	'./js/kit-loader.js',
 	'./js/library.js',
+	'./js/midi-controls.js',
 	'./js/midi-parser.js',
 	'./js/midi-writer.js',
 	'./js/persistence.js',
@@ -28,7 +29,9 @@ const ASSETS = [
 	'./manifest.json',
 	'./assets/maskable_icon_x512.png',
 	'./assets/vendor/jszip.min.js',
-	'./assets/Doto-Black.ttf'
+	'./assets/Doto-Black.ttf',
+	'./factory/NakedDrumKit.kit',
+	'./factory/16BeatBallad.style'
 ];
 
 self.addEventListener('install', (e) => {

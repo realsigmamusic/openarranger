@@ -142,6 +142,53 @@ export async function applyKit(kitIndex, sfzIndex = 0, role = 'rhythm') {
 }
 
 /**
+ * Procura um kit carregado pelo nome do SFZ declarado no style (RhythmKit/subRhythmKit).
+ * Aceita "NakedDrumKit1.sfz", "NakedDrumKit1" ou qualificado "Pacote/NakedDrumKit1.sfz"
+ * (nome do .kit + nome do SFZ, para desempatar SFZs homônimos de pacotes diferentes).
+ * Retorna { ki, si, label } ou null se nenhum kit carregado tiver esse SFZ.
+ */
+export function findKitBySfzName(name) {
+	if (!name) return null;
+	const wanted = String(name).replace(/\\/g, '/').trim().toLowerCase();
+	const wantedBase = wanted.split('/').pop().replace(/\.sfz$/i, '');
+	const wantedPack = wanted.includes('/') ? wanted.split('/').slice(0, -1).join('/') : null;
+
+	for (let ki = 0; ki < state.kits.length; ki++) {
+		const kit = state.kits[ki];
+		if (wantedPack && kit.name.toLowerCase() !== wantedPack) continue;
+		for (let si = 0; si < kit.sfzNames.length; si++) {
+			const base = kit.sfzNames[si].replace(/\\/g, '/').split('/').pop().replace(/\.sfz$/i, '');
+			if (base.toLowerCase() === wantedBase) return { ki, si, label: base };
+		}
+	}
+	return null;
+}
+
+/**
+ * Aplica os kits linkados pelo style ativo (RhythmKit/subRhythmKit do JSON).
+ * Kit declarado mas não carregado: mantém o kit atual do canal e avisa no status.
+ * Style sem link (antigo) não mexe em nada. Troca manual depois vale até o próximo style.
+ */
+export async function applyLinkedKits(styleData) {
+	const missing = [];
+	for (const [field, role, selectId] of [
+		['RhythmKit', 'rhythm', 'kit-select-rhythm'],
+		['subRhythmKit', 'sub', 'kit-select-sub'],
+	]) {
+		const name = styleData?.[field];
+		if (!name) continue;
+		const found = findKitBySfzName(name);
+		if (!found) { missing.push(name); continue; }
+		document.getElementById(selectId).value = `${found.ki}:${found.si}`;
+		await applyKit(found.ki, found.si, role);
+	}
+	if (missing.length > 0) {
+		setStatus(`Kit do style não carregado: ${missing.join(', ')} (mantendo o kit atual)`);
+	}
+	return missing;
+}
+
+/**
  * Reconstrói os <select> de kit Rhythm/SubRhythm com todos os SFZ de todos os kits carregados.
  * `keep` ({rhythm, sub}: { entry, si } ou null) preserva a seleção atual de cada canal, se informado.
  */

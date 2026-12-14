@@ -15,6 +15,7 @@ export const STYLE_MANIFEST = 'style:manifest';
 export const KIT_MANIFEST = 'kit:manifest';
 export const STYLE_ACTIVE = 'style:active';
 export const LEGACY_KIT_KEY = 'kit';   // versões antigas guardavam só 1 kit, sob esta chave
+export const FACTORY_SEEDED = 'factory:seeded'; // kit/style de fábrica já semeados (não ressuscitar se excluir)
 
 // ---------- Persistência ----------
 

@@ -3,11 +3,19 @@
 // ==================================================================================================
 
 import { state } from './state.js';
-import { dbLoad } from './persistence.js';
+import { dbLoad, dbSave } from './persistence.js';
 import { setStatus } from './ui.js';
 import { loadKitFile, updateKitSelect } from './kit-loader.js';
 import { loadStyleFile, applyStyle } from './style-loader.js';
-import { STYLE_MANIFEST, KIT_MANIFEST, STYLE_ACTIVE, LEGACY_KIT_KEY } from './library.js';
+import {
+	STYLE_MANIFEST, KIT_MANIFEST, STYLE_ACTIVE, LEGACY_KIT_KEY, FACTORY_SEEDED,
+	saveKit, saveStyle, syncStyleManifest,
+} from './library.js';
+
+// Conteúdo de fábrica que acompanha o app (pasta factory/ no repositório).
+// Trocar o nome do style demo é só mudar esta constante.
+const FACTORY_KIT_URL = './factory/NakedDrumKit.kit';
+const FACTORY_STYLE_URL = './factory/16BeatBallad.style';
 
 /** Recarrega kits e styles salvos na sessão anterior (o app é um PWA offline, sem servidor). */
 export async function restoreLastSession() {
@@ -49,4 +57,74 @@ export async function restoreLastSession() {
 	}
 
 	if (!restored) setStatus('Carregue um .kit e um .style para começar.');
+
+	await seedFactoryContent();
+}
+
+/** Baixa um arquivo de fábrica e devolve como File, igual a um importado pelo usuário. */
+async function fetchFactoryFile(url) {
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+	const blob = await res.blob();
+	return new File([blob], url.split('/').pop());
+}
+
+/**
+ * Semeia o kit e o style de fábrica na biblioteca, uma única vez (inclusive para
+ * quem já usava o app). Eles viram itens normais da biblioteca: dá para excluir,
+ * e a flag FACTORY_SEEDED impede que voltem na próxima abertura.
+ * Para quem já tinha kit/style selecionados, a semeadura não rouba a seleção;
+ * para usuário novo, já deixa kit e style prontos para apertar Start.
+ * Se a busca falhar (arquivo ausente, offline na primeira vez), tenta de novo
+ * na próxima abertura — a flag só é gravada depois que os dois carregam.
+ */
+async function seedFactoryContent() {
+	if (await dbLoad(FACTORY_SEEDED)) return;
+
+	const hadKits = state.kits.length > 0;
+	const hadStyles = state.styles.length > 0;
+	const prevActiveStyle = state.activeStyleIndex;
+	// Seleção atual de kits, para a semeadura não roubá-la de quem já usa o app
+	const keepKit = (id) => {
+		const [ki, si] = document.getElementById(id).value.split(':').map(Number);
+		return state.kits[ki] ? { entry: state.kits[ki], si } : null;
+	};
+	const keep = hadKits
+		? { rhythm: keepKit('kit-select-rhythm'), sub: keepKit('kit-select-sub') }
+		: null;
+
+	try {
+		setStatus('Carregando kit e style de fábrica...');
+		const [kitFile, styleFile] = await Promise.all([
+			fetchFactoryFile(FACTORY_KIT_URL),
+			fetchFactoryFile(FACTORY_STYLE_URL),
+		]);
+
+		const kitEntry = await loadKitFile(kitFile, null, false);
+		if (!kitEntry) throw new Error('kit de fábrica inválido');
+		await saveKit(kitEntry, kitFile);
+		// Com keep, os selects são remontados sem trocar o kit que já estava tocando;
+		// sem kits anteriores, o de fábrica já fica selecionado nos dois canais
+		updateKitSelect(-1, keep);
+
+		const styleEntry = await loadStyleFile(styleFile);
+		if (!styleEntry) throw new Error('style de fábrica inválido');
+		await saveStyle(styleEntry, styleFile);
+		if (!hadStyles) {
+			const idx = state.styles.indexOf(styleEntry);
+			applyStyle(idx);
+			document.getElementById('style-select').value = idx;
+			await syncStyleManifest();
+		} else if (prevActiveStyle >= 0) {
+			document.getElementById('style-select').value = prevActiveStyle;
+		}
+
+		await dbSave(FACTORY_SEEDED, true);
+		setStatus(hadKits || hadStyles
+			? 'Kit e style de fábrica adicionados à biblioteca.'
+			: 'Kit e style de fábrica prontos. Aperte Start!');
+	} catch (e) {
+		console.warn('Semeadura de fábrica não realizada:', e);
+		if (!hadKits && !hadStyles) setStatus('Carregue um .kit e um .style para começar.');
+	}
 }

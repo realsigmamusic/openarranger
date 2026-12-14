@@ -11,7 +11,7 @@ import { setStatus, showDebugInfo } from './ui.js';
 import { makeLongPress } from './utils.js';
 import { togglePlay } from './sample-player.js';
 import { applyStyle, updateStyleSelect, loadStyleFile } from './style-loader.js';
-import { applyKit, loadKitFile } from './kit-loader.js';
+import { applyKit, loadKitFile, applyLinkedKits } from './kit-loader.js';
 import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './recorder.js';
 import { processTap } from './tap-tempo.js';
 import { requestResync } from './resync.js';
@@ -103,7 +103,11 @@ export function wireUpEvents() {
 		const file = e.target.files[0];
 		if (file) {
 			const entry = await loadKitFile(file);
-			if (entry) await saveKit(entry, file);
+			if (entry) {
+				await saveKit(entry, file);
+				// Se o style ativo declara este kit, ele já entra tocando no canal certo
+				if (state.styleData) await applyLinkedKits(state.styleData);
+			}
 		}
 		e.target.value = '';
 	});

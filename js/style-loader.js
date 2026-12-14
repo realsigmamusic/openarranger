@@ -9,6 +9,7 @@ import { parseMidi, extractDrumEvents } from './midi-parser.js';
 import { parseBeatUnit } from './style-engine.js';
 import { stopRecording, updateRecordUI } from './recorder.js';
 import { togglePlay } from './sample-player.js';
+import { applyLinkedKits } from './kit-loader.js';
 
 /**
  * Normaliza o objeto `sections` do JSON para suportar tanto o formato plano legado
@@ -188,6 +189,8 @@ export function applyStyle(index) {
 	updateUI();
 	document.getElementById('bpm-display').value = state.bpm;
 	setStatus(`Events ${state.styleMidiEvents.length} - PPQ ${state.stylePPQ} - Time ${state.beatsPerBar}/${state.beatType}`);
+	// Link de kits: o style chama os kits dele (RhythmKit/subRhythmKit), se declarados
+	applyLinkedKits(s.styleData);
 }
 
 /** Reconstrói o <select> de styles carregados e, por padrão, aplica o selecionado. */

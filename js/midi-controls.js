@@ -57,6 +57,17 @@ const BLE_MIDI_CHARACTERISTIC = '7772e5db-3868-4112-a1a9-f2669d106bf3';
 
 let bleDevice = null;
 
+/** Há um pedal conectado agora (Bluetooth ou USB)? Usado para avisar antes de recarregar o app. */
+export function isPedalConnected() {
+	if (bleDevice?.gatt?.connected) return true;
+	if (midiAccess) {
+		for (const input of midiAccess.inputs.values()) {
+			if (input.state === 'connected') return true;
+		}
+	}
+	return false;
+}
+
 /**
  * Extrai as mensagens MIDI de um pacote BLE-MIDI.
  * Formato: [header][timestamp][status][dados...] e cada mensagem seguinte no mesmo

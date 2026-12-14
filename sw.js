@@ -1,4 +1,4 @@
-const CACHE_NAME = '3.0.0-credits2';
+const CACHE_NAME = '3.0.0-3';
 const ASSETS = [
 	'./',
 	'./index.html',

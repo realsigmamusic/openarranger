@@ -17,6 +17,7 @@ import { processTap } from './tap-tempo.js';
 import { requestResync } from './resync.js';
 import { requestSection, changeVariation, cancelTransition } from './sections.js';
 import { openControls } from './controls.js';
+import { isPedalConnected } from './midi-controls.js';
 
 export function wireUpEvents() {
 	// Select focado captura todas as teclas (ver isTypingTarget em controls.js) e
@@ -98,6 +99,21 @@ export function wireUpEvents() {
 	});
 	document.getElementById('close-debug').addEventListener('click', () =>
 		document.getElementById('debug-modal').style.display = 'none');
+
+	// Atualizar o app (standalone no celular não tem F5): pede a versão nova ao
+	// service worker e recarrega. Recarregar para a música e desconecta o pedal,
+	// então nesses casos pede confirmação antes.
+	document.getElementById('btn-update-app').addEventListener('click', async () => {
+		const avisos = [];
+		if (state.isPlaying) avisos.push('a música vai parar');
+		if (isPedalConnected()) avisos.push('o pedal MIDI vai desconectar');
+		if (avisos.length > 0 && !confirm(`Atualizar agora? ${avisos.join(' e ')}.`)) return;
+		try {
+			const reg = await navigator.serviceWorker?.getRegistration();
+			await reg?.update();
+		} catch { /* sem service worker (Live Server), recarregar já basta */ }
+		location.reload();
+	});
 
 	document.getElementById('input-kit').addEventListener('change', async e => {
 		const file = e.target.files[0];

@@ -166,9 +166,13 @@ export function stopCounterLoop() {
 	updateSectionCounters();
 }
 
-/** Mostra o painel "i" com informações técnicas do style carregado (seções, ticks, eventos...). */
+/** Mostra o painel "i": créditos do app e, abaixo, informações do style carregado. */
 export function showDebugInfo() {
-	if (!state.styleLoaded) { alert('Carregue um .style primeiro!'); return; }
+	if (!state.styleLoaded) {
+		document.getElementById('debug-info').innerText = 'Nenhum style carregado.';
+		document.getElementById('debug-modal').style.display = 'flex';
+		return;
+	}
 
 	const totalBars = state.styleMidiEvents.length
 		? Math.ceil(Math.max(...state.styleMidiEvents.map(e => e.tick)) / state.barLengthTicks)

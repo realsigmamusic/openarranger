@@ -729,3 +729,20 @@ h1 {
 .controls-badge-midi {
 	min-width: 4.2rem;
 }
+
+.credits {
+	line-height: 1.5;
+	margin-bottom: 1.2rem;
+}
+
+.credits h3 {
+	margin: 1rem 0 0.3rem;
+}
+
+.credits p {
+	margin: 0.3rem 0;
+}
+
+.credits a {
+	color: #8ecbff;
+}

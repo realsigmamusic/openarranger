@@ -15,7 +15,9 @@ Ferramenta de acompanhamento musical open-source, web-based e offline-first para
 - [Cancel](#cancel)
 - [Controle pelo Teclado](#controle-pelo-teclado)
 - [Kit de Som (`.kit`)](#kit-de-som-kit)
+- [Kit de Fábrica](#kit-de-fábrica)
 - [Estilo (`.style`)](#estilo-style)
+- [Link de Kits por Style](#link-de-kits-por-style)
 - [Boas Práticas para Criação de Estilos](#boas-práticas-para-criação-de-estilos)
 - [Licença e Créditos](#licença-e-créditos)
 
@@ -39,6 +41,8 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com **zero lat
 - **Reprodutor interno:** ouça a última gravação instantaneamente sem sair do app
 - **Controle pelo teclado:** comande tudo pelo teclado do notebook, com modo **Learn** para associar qualquer tecla a qualquer função — as associações ficam salvas no aparelho, sem login
 - **Biblioteca:** gerencie e exclua os styles e kits salvos no aparelho
+- **Kit e styles de fábrica:** o app já abre com kit de bateria e styles de demonstração na biblioteca, prontos para tocar — e excluíveis como qualquer outro item
+- **Link de kits por style:** cada style pode declarar os kits dos dois canais; trocar de style troca os kits junto, sem lembrar de acertar os seletores
 - **Padrões abertos:** arquivos MIDI, SFZ e JSON legíveis e editáveis
 - **Arquitetura desacoplada:** kits e estilos são intercambiáveis
 
@@ -119,7 +123,7 @@ No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**
 
 Um Kit de Som é um arquivo `.zip` renomeado para `.kit`.
 
-Sua estrutura deve conter um ou mais arquivos `.sfz` na raiz e uma única pasta `Samples/` contendo todos os arquivos WAV utilizados.
+Sua estrutura deve conter um ou mais arquivos `.sfz` na raiz e uma única pasta `Samples/` contendo todos os arquivos de áudio utilizados (WAV ou FLAC).
 
 ```
 Sounds.kit
@@ -144,14 +148,15 @@ Isso permite combinar diferentes kits durante a execução.
 
 - `default_path`
 
-#### `<global>`
+#### `<global>`, `<master>`, `<group>` e `<region>`
 
-- `loop_mode`
+- `volume` (dB) e `tune` (cents) — somam entre os níveis
+- `loop_mode` (`one_shot`, `loop_continuous`, `loop_sustain`), `loop_start` e `loop_end`
 
-#### `<group>`
+#### `<group>` e `<region>`
 
 - `group`
-- `off_by`
+- `off_by` (choke: tocar uma região silencia as do grupo indicado, ex.: hi-hat aberto/fechado)
 
 #### `<region>`
 
@@ -177,6 +182,19 @@ Isso permite combinar diferentes kits durante a execução.
 <region> key=45 sample=45 Low Tom.wav
 <region> key=46 sample=46 Hi-Hat Open.wav group=1 off_by=1
 ```
+
+---
+
+## Kit de Fábrica
+
+O OpenArranger já vem com um kit de bateria e styles de demonstração: na primeira abertura, eles são semeados na biblioteca do aparelho (uma única vez, inclusive para quem já usava o app) e podem ser excluídos como qualquer kit ou style importado — excluídos, não voltam.
+
+O kit de fábrica traz dois SFZ que dividem as mesmas amostras e diferem só na caixa:
+
+- **NakedDrumKit1** — caixa Ayotte 14"×5" silver sparkle
+- **NakedDrumKit2** — caixa Pearl 13"×6,5" Joey Jordison
+
+As amostras são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licença-e-créditos).
 
 ---
 
@@ -237,10 +255,12 @@ Essas informações devem ser definidas no arquivo `style.json`.
 | `name` | string | ✓ | Nome do estilo |
 | `timeSignature` | array | ✓ | Ex.: `[4,4]`, `[6,8]` |
 | `bpm` | number | ✓ | Andamento inicial |
-| `rhythmChannel` | number | ✓ | Canal MIDI da bateria |
-| `subRhythmChannel` | number | ✓ | Canal MIDI da percussão |
+| `Rhythm` | number | ✓ | Canal MIDI da bateria (1–16) |
+| `subRhythm` | number | | Canal MIDI da percussão (1–16); omita se o style não tiver canal de percussão |
 | `sections` | object | ✓ | Mapeamento das seções |
 | `beatUnit` | string ou number | | Unidade da pulsação em compassos compostos |
+| `RhythmKit` | string | | Nome do SFZ do kit do canal Rhythm (ver [Link de Kits por Style](#link-de-kits-por-style)) |
+| `subRhythmKit` | string | | Nome do SFZ do kit do canal SubRhythm |
 
 ### Exemplo
 
@@ -249,8 +269,8 @@ Essas informações devem ser definidas no arquivo `style.json`.
   "name": "16BeatBallad",
   "timeSignature": [4, 4],
   "bpm": 60,
-  "rhythmChannel": 10,
-  "subRhythmChannel": 9,
+  "Rhythm": 10,
+  "subRhythm": 9,
   "sections": {
     "Main A": { "startBar": 2, "endBar": 6 },
     "Main B": { "startBar": 6, "endBar": 10 },
@@ -310,6 +330,33 @@ O `beatUnit` também define o pulso usado pelo [ReSync](#resync): em `6/8` com `
 
 ---
 
+## Link de Kits por Style
+
+Um style pode declarar quais kits ele quer nos dois canais, pelos campos opcionais `RhythmKit` e `subRhythmKit` do `style.json`, com o nome do arquivo SFZ:
+
+```json
+{
+  "name": "MeuRitmo",
+  "Rhythm": 10,
+  "subRhythm": 9,
+  "RhythmKit": "NakedDrumKit1.sfz",
+  "subRhythmKit": "NakedDrumKit1.sfz"
+}
+```
+
+Ao selecionar o style, o OpenArranger procura esses SFZ entre os kits carregados e acerta os dois seletores sozinho — trocar de style troca os kits junto, sem precisar lembrar qual kit combina com cada ritmo.
+
+- A busca é pelo nome do SFZ, com ou sem a extensão `.sfz`, sem diferenciar maiúsculas. Se dois pacotes tiverem um SFZ de mesmo nome, dá para qualificar com o nome do pacote: `"MeuPacote/NakedDrumKit1.sfz"`.
+- Se o kit declarado não estiver carregado, o canal mantém o kit atual e a barra de status avisa. Importando o kit depois, ele já entra no canal certo do style ativo.
+- Trocar o kit manualmente continua valendo até a próxima troca de style.
+- Styles antigos, sem esses campos, funcionam como sempre: nenhum kit é mexido.
+
+### Criando o link no REAPER
+
+Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a pista de cada canal com o nome do kit que você está ouvindo (ex.: `NakedDrumKit1`, com ou sem a extensão `.sfz`) e o exportador escreve `RhythmKit`/`subRhythmKit` no JSON. Pista sem nome não cria link nenhum.
+
+---
+
 ## Boas práticas para criação de estilos
 
 - Utilize **Markers** na DAW para facilitar futuras edições, mesmo que o OpenArranger os ignore.
@@ -330,3 +377,4 @@ Veja o arquivo **LICENSE**.
 
 - Utilitário de ícones maskable por NotWoods
 - JSZip
+- Amostras do kit de fábrica: [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio, SFZ por kinwie, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

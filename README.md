@@ -14,6 +14,7 @@ Ferramenta de acompanhamento musical open-source, web-based e offline-first para
 - [ReSync](#resync)
 - [Cancel](#cancel)
 - [Controle pelo Teclado](#controle-pelo-teclado)
+- [Pedal MIDI](#pedal-midi)
 - [Kit de Som (`.kit`)](#kit-de-som-kit)
 - [Kit de Fábrica](#kit-de-fábrica)
 - [Estilo (`.style`)](#estilo-style)
@@ -40,6 +41,7 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com **zero lat
 - **Gravação ao vivo em MIDI:** registre toda a sua performance e exporte como arquivo `.mid` quantizado, com BPM e fórmula de compasso preservados (inclusive compassos curtos do ReSync)
 - **Reprodutor interno:** ouça a última gravação instantaneamente sem sair do app
 - **Controle pelo teclado:** comande tudo pelo teclado do notebook, com modo **Learn** para associar qualquer tecla a qualquer função — as associações ficam salvas no aparelho, sem login
+- **Pedal MIDI:** comande com o pé, por pedal Bluetooth ou USB (ex.: M-VAVE Chocolate), associando cada switch a uma função pisando nele — sem precisar saber o que é CC ou Program Change
 - **Biblioteca:** gerencie e exclua os styles e kits salvos no aparelho
 - **Kit e styles de fábrica:** o app já abre com kit de bateria e styles de demonstração na biblioteca, prontos para tocar — e excluíveis como qualquer outro item
 - **Link de kits por style:** cada style pode declarar os kits dos dois canais; trocar de style troca os kits junto, sem lembrar de acertar os seletores
@@ -118,6 +120,28 @@ No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**
 - Dá para limpar a tecla de uma função, limpar todas ou restaurar o mapa padrão.
 - As teclas `;` e `/` funcionam tanto em teclado **ABNT2** quanto americano.
 - Enquanto você digita no campo de BPM, as teclas não comandam o app. Depois de usar um seletor (ritmo, kit, quantização), o foco volta para a página e o teclado responde na hora. Segurar uma tecla não dispara a função repetida (exceto BPM +/−, onde repetir é útil).
+
+## Pedal MIDI
+
+Quem toca violão ou guitarra com as duas mãos ocupadas pode comandar o OpenArranger com um **pedal MIDI** de chão — Bluetooth ou USB (desenvolvido com o M-VAVE Chocolate). Pisar no switch faz exatamente o mesmo que tocar no botão da tela, com a mesma quantização, e o botão pisca para confirmar.
+
+### Conectando
+
+- **Bluetooth (celular):** ligue o pedal e, no OpenArranger, abra **Controles** e toque em **Conectar pedal Bluetooth**. O navegador mostra a lista de pedais por perto (o Chocolate aparece como **FootCtrl**); escolha o seu. Não precisa parear antes nas configurações do celular — e feche o aplicativo do pedal, se ele estiver conectado, porque o pedal só conversa com um aparelho por vez.
+- **USB (computador ou celular com cabo/OTG):** plugue o pedal, abra **Controles** e toque em **Conectar pedal USB**. O navegador pede a permissão MIDI uma única vez; depois disso, o app conecta sozinho ao abrir.
+
+O nome do aparelho conectado aparece ao lado dos botões.
+
+> O suporte a MIDI em páginas web existe no Chrome (Android e computador). No Chrome do Android, o caminho MIDI comum só enxerga aparelho plugado no USB — por isso o Bluetooth usa o botão próprio. No iPhone, o Safari não oferece nenhum dos dois recursos.
+
+### Associando os switches (Learn)
+
+Na tela de Controles, cada função tem, além da tecla, uma coluna **Pedal**: toque em **Pedal** na função desejada e **pise no switch** que vai comandá-la. Pronto — não é preciso configurar o pedal nem saber que mensagem ele manda: o app entende Program Change, Control Change e Note On, e guarda a associação no aparelho, sem login.
+
+- Se o switch já comandar outra função, o app avisa e só troca se você pisar de novo — nada é roubado em silêncio.
+- Soltar o switch não dispara nada; segurar não repete (exceto BPM +/−).
+- O × ao lado limpa a associação da função. Restaurar os padrões das teclas não mexe no pedal.
+- Com 4 switches, um mapa inicial que funciona bem ao vivo: **Variação −, Variação +, Fill, ReSync**. O comando **Fill** é genérico: solta a virada da variação atual e volta para a mesma Main (no Main B, toca o Fill In BB e retorna ao Main B) — um switch só para virada, sem gastar quatro com Fill In A/B/C/D. Ele não tem tecla padrão porque na tela e no teclado basta tocar o Fill In da letra atual; o comando existe para o pedal.
 
 ## Kit de Som (.kit)
 

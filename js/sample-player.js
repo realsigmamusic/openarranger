@@ -9,6 +9,11 @@ import { stopRecording } from './recorder.js';
 
 /** Cria o AudioContext e os canais de volume (Rhythm/SubRhythm), se ainda não existirem. */
 export function initAudio() {
+	if (state.audioCtx?.state === 'suspended') {
+		// Contexto criado sem gesto do usuário (ex.: semeadura de fábrica na abertura)
+		// nasce suspenso no celular: sem resume, o app toca em silêncio.
+		state.audioCtx.resume();
+	}
 	if (!state.audioCtx) {
 		state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 		state.masterGain = state.audioCtx.createGain();

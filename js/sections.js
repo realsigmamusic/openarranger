@@ -101,6 +101,25 @@ export function requestSection(clicked) {
 }
 
 /**
+ * Comando Fill genérico (pensado para o pedal): solta a virada da variação atual
+ * e volta para a mesma Main — no Main B, toca Fill In BB (ou o fallback legado
+ * Fill In B) e retorna ao Main B. Na tela/teclado isso já se faz tocando o
+ * Fill In da letra atual; no pedal, um switch só resolve, sem gastar quatro.
+ * Se houver uma troca enfileirada, o Fill a substitui: pisar Fill é "virada
+ * agora, ficando onde estou". Durante uma virada, enfileira outra da variação
+ * de destino dela.
+ */
+export function requestFill() {
+	if (!state.styleLoaded) { setStatus('Carregue um estilo primeiro!'); return; }
+	requestSection(`Fill In ${currentVariation()}`);
+}
+
+/** Seletor do botão Fill In da variação atual, para o flash de confirmação. */
+export function currentFillButtonSelector() {
+	return `.grid-container .btn[data-section="Fill In ${currentVariation()}"]`;
+}
+
+/**
  * Variação "de referência" para o próximo passo. Se já há uma troca enfileirada, parte dela:
  * apertar + duas vezes seguidas, ainda em Main A, vai para C (e não para B duas vezes).
  * Break não tem letra — usa a Main de origem (returnSection).

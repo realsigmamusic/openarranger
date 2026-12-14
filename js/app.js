@@ -11,12 +11,14 @@
 //   kit-loader.js / style-loader.js → como os arquivos .kit/.style viram dados
 //   recorder.js          → gravação e exportação MIDI
 //   ui.js / events.js    → o que aparece na tela e o que os cliques fazem
+//   controls.js / midi-controls.js → teclado e pedal MIDI comandando as mesmas funções
 
 import { updateUI } from './ui.js';
 import { updateRecordUI } from './recorder.js';
 import { wireUpEvents } from './events.js';
 import { restoreLastSession } from './session.js';
 import { initControls } from './controls.js';
+import { initMidiControls } from './midi-controls.js';
 
 /** Lê a versão do app a partir do service worker (sw.js) e mostra no cabeçalho. */
 async function loadAppVersion() {
@@ -28,6 +30,7 @@ async function loadAppVersion() {
 
 wireUpEvents();
 initControls();
+initMidiControls();
 updateUI();
 updateRecordUI();
 restoreLastSession();

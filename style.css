@@ -621,6 +621,7 @@ h1 {
 
 .controls-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.6rem;
 	padding: 0.4rem 0.3rem;
@@ -634,11 +635,8 @@ h1 {
 }
 
 .controls-name {
-	flex: 1;
+	flex: 1 1 100%;
 	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 .controls-badge {
@@ -711,4 +709,23 @@ h1 {
 
 .control-flash {
 	animation: control-flash 0.22s ease-out;
+}
+
+.controls-pedal-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem;
+	margin: 0.4rem 0 0.8rem;
+}
+
+.controls-pedal-status {
+	flex: 1;
+	min-width: 10rem;
+	font-size: 0.85rem;
+	opacity: 0.85;
+}
+
+.controls-badge-midi {
+	min-width: 4.2rem;
 }

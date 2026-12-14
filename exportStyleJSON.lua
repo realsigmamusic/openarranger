@@ -139,10 +139,12 @@ end
 
 -- 2.5 BUSCA DE CANAIS MIDI UTILIZADOS
 local used_channels = {}
+local channel_track_name = {} -- canal (base 1) -> nome da pista (link de kit: nome = arquivo .sfz)
 local num_tracks = reaper.CountTracks(proj)
 
 for i = 0, num_tracks - 1 do
   local track = reaper.GetTrack(proj, i)
+  local _, track_name = reaper.GetTrackName(track)
   local num_items = reaper.CountTrackMediaItems(track)
   
   for j = 0, num_items - 1 do
@@ -157,7 +159,10 @@ for i = 0, num_tracks - 1 do
       for k = 0, notecnt - 1 do
         local _, _, _, _, _, chan = reaper.MIDI_GetNote(take, k)
         -- O Reaper usa base 0 (0-15), nós salvamos em base 1 (1-16)
-        used_channels[chan + 1] = true 
+        used_channels[chan + 1] = true
+        if not channel_track_name[chan + 1] then
+          channel_track_name[chan + 1] = track_name
+        end
       end
     end
   end
@@ -205,6 +210,24 @@ else
   table.insert(lines, string.format('  "Rhythm": %d,', rhythm_ch))
 end
 
+-- Link de kits: o nome da pista é o nome do kit (ex: "NakedDrumKit1" ou
+-- "NakedDrumKit1.sfz" -- a extensão é opcional e entra sozinha se faltar).
+-- O style declara esse kit e o app o seleciona sozinho ao trocar de style.
+-- Pista sem nome não cria link nenhum.
+local function kit_link_line(field, ch)
+  local name = channel_track_name[ch]
+  if name then name = name:match("^%s*(.-)%s*$") end
+  if name and name ~= "" then
+    if not name:lower():match("%.sfz$") then name = name .. ".sfz" end
+    local escaped = name:gsub('\\', '\\\\'):gsub('"', '\\"')
+    table.insert(lines, string.format('  "%s": "%s",', field, escaped))
+  end
+end
+kit_link_line("RhythmKit", rhythm_ch)
+if #channels_list > 1 then
+  kit_link_line("subRhythmKit", subrhythm_ch)
+end
+
 table.insert(lines, '  "sections": {')
 
 for i, m in ipairs(markers) do
@@ -232,5 +255,7 @@ else
 end
 
 reaper.Undo_EndBlock("Exportar JSON do OpenArranger", -1)
+
+
 
 

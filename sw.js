@@ -1,4 +1,4 @@
-const CACHE_NAME = '3.0.0-3';
+const CACHE_NAME = '3.0.0';
 const ASSETS = [
 	'./',
 	'./index.html',
@@ -31,7 +31,7 @@ const ASSETS = [
 	'./assets/vendor/jszip.min.js',
 	'./assets/Doto-Black.ttf',
 	'./factory/NakedDrumKit.kit',
-	'./factory/16BeatBallad.style'
+	'./factory/8Beat.style'
 ];
 
 self.addEventListener('install', (e) => {

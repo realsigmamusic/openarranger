@@ -33,6 +33,27 @@
 
 # Versões anteriores
 
+## v3.0.0 — Pedal MIDI
+
+**Título:** `OpenArranger v3.0.0 — Pedal MIDI`
+
+```markdown
+## Novidades
+- **Pedal MIDI:** agora dá para comandar o OpenArranger com o pé, por pedal Bluetooth ou USB (desenvolvido com o M-VAVE Chocolate) — as mãos ficam no violão ou na guitarra e quem solta a virada é o pé. Na tela de Controles, cada função ganhou uma coluna **Pedal**: toque nela e pise no switch que vai comandá-la. Não precisa configurar o pedal nem saber o que é CC ou Program Change; o app entende a mensagem que ele manda e guarda a associação no aparelho, sem login.
+- **Comando Fill:** solta a virada da variação atual e volta para a mesma Main — no Main B, toca o Fill In BB e retorna ao Main B. Um switch só para virada, sem gastar quatro com Fill In A/B/C/D. Com um pedal de 4 switches, um mapa que funciona bem ao vivo: **Variação −, Variação +, Fill, ReSync**.
+- **Kit e style de fábrica:** o app já abre com um kit de bateria próprio (duas caixas para escolher: Ayotte e Pearl) e um style de demonstração na biblioteca — abriu, tocou, sem baixar e importar nada antes. São itens comuns da biblioteca: dá para excluir, e quem já tem a sua não perde nada.
+- **O style lembra o kit dele:** cada style pode declarar qual kit usa em cada canal, e ao trocar de style os kits certos entram sozinhos. Se o kit declarado não estiver na biblioteca, o style abre com o kit atual e o app avisa — nada trava no meio do show.
+- **Créditos e informações no app:** o botão **i** agora mostra os créditos do projeto e os dados do style carregado (BPM, fórmula de compasso, canais e kits declarados e selecionados), além de um botão **Atualizar o app** para buscar a versão nova sem precisar fechar e reabrir.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 3.0.0. Se estiver tocando ou com o pedal conectado, o botão **Atualizar o app** avisa antes, porque a recarga para a música e desconecta o pedal.
+- No celular, o pedal Bluetooth conecta pelo botão **Conectar pedal Bluetooth** em Controles (o Chocolate aparece como **FootCtrl**) — não precisa parear antes nas configurações do aparelho. O suporte a MIDI em páginas web existe no Chrome; no iPhone, o Safari não oferece esse recurso.
+- Compatível com `.style`, `.kit`, gravações e associações de teclado existentes. Restaurar os padrões das teclas não mexe nas associações do pedal.
+- Continua grátis, aberto e sem login.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.9.2...v3.0.0
+```
+
 ## v2.9.0 — Botão Cancel
 
 **Título:** `OpenArranger v2.9.0 — Botão Cancel`

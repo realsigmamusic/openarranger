@@ -4,7 +4,7 @@
 
 # OpenArranger
 
-Ferramenta de acompanhamento musical open-source, web-based e offline-first para performances ao vivo — agora com **botão Cancel** para desfazer transições ao vivo, **controle pelo teclado do computador**, além de gravação e exportação MIDI.
+Ferramenta de acompanhamento musical open-source, web-based e offline-first para performances ao vivo — agora com **pedal MIDI** para comandar com o pé (Bluetooth ou USB), **kit e style de fábrica** prontos para tocar, além de botão Cancel, controle pelo teclado do computador e gravação e exportação MIDI.
 
 ## Sumário
 
@@ -43,7 +43,8 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com **zero lat
 - **Controle pelo teclado:** comande tudo pelo teclado do notebook, com modo **Learn** para associar qualquer tecla a qualquer função — as associações ficam salvas no aparelho, sem login
 - **Pedal MIDI:** comande com o pé, por pedal Bluetooth ou USB (ex.: M-VAVE Chocolate), associando cada switch a uma função pisando nele — sem precisar saber o que é CC ou Program Change
 - **Biblioteca:** gerencie e exclua os styles e kits salvos no aparelho
-- **Kit e styles de fábrica:** o app já abre com kit de bateria e styles de demonstração na biblioteca, prontos para tocar — e excluíveis como qualquer outro item
+- **Kit e style de fábrica:** o app já abre com kit de bateria (duas caixas para escolher) e um style de demonstração na biblioteca, prontos para tocar — e excluíveis como qualquer outro item
+- **Créditos e informações:** o botão **i** mostra os créditos do projeto, os dados do style carregado e um botão **Atualizar o app** para buscar a versão nova sem fechar e reabrir
 - **Link de kits por style:** cada style pode declarar os kits dos dois canais; trocar de style troca os kits junto, sem lembrar de acertar os seletores
 - **Padrões abertos:** arquivos MIDI, SFZ e JSON legíveis e editáveis
 - **Arquitetura desacoplada:** kits e estilos são intercambiáveis
@@ -211,14 +212,14 @@ Isso permite combinar diferentes kits durante a execução.
 
 ## Kit de Fábrica
 
-O OpenArranger já vem com um kit de bateria e styles de demonstração: na primeira abertura, eles são semeados na biblioteca do aparelho (uma única vez, inclusive para quem já usava o app) e podem ser excluídos como qualquer kit ou style importado — excluídos, não voltam.
+O OpenArranger já vem com um kit de bateria e um style de demonstração **8Beat**: na primeira abertura, eles são semeados na biblioteca do aparelho (uma única vez, inclusive para quem já usava o app) e podem ser excluídos como qualquer kit ou style importado — excluídos, não voltam.
 
 O kit de fábrica traz dois SFZ que dividem as mesmas amostras e diferem só na caixa:
 
 - **NakedDrumKit1** — caixa Ayotte 14"×5" silver sparkle
 - **NakedDrumKit2** — caixa Pearl 13"×6,5" Joey Jordison
 
-As amostras são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licença-e-créditos).
+As amostras são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licença-e-créditos). Para o kit de fábrica, foi selecionada uma amostra por nota, com remap para o padrão General MIDI, equalização e volumes calibrados diretamente nas amostras e conversão para FLAC.
 
 ---
 
@@ -401,4 +402,4 @@ Veja o arquivo **LICENSE**.
 
 - Utilitário de ícones maskable por NotWoods
 - JSZip
-- Amostras do kit de fábrica: [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio, SFZ por kinwie, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Amostras do kit de fábrica: [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio, SFZ por kinwie, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, equalização e volumes calibrados nas amostras e conversão para FLAC.

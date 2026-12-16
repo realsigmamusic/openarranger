@@ -762,3 +762,16 @@ h1 {
 	letter-spacing: 0.05em;
 	color: #999;
 }
+
+/* ↺ ao lado do rótulo Bpm: discreto, sem ocupar espaço novo */
+#bpm-reset {
+	background: none;
+	border: none;
+	color: inherit;
+	font-size: 1.5em;
+	line-height: 1;
+	padding: 0 0.15em;
+	cursor: pointer;
+	opacity: 0.75;
+}
+#bpm-reset:hover, #bpm-reset:active { opacity: 1; }

@@ -16,7 +16,7 @@ import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './re
 import { processTap } from './tap-tempo.js';
 import { requestResync } from './resync.js';
 import { requestSection, changeVariation, cancelTransition } from './sections.js';
-import { openControls } from './controls.js';
+import { openControls, resetBpm } from './controls.js';
 import { isPedalConnected } from './midi-controls.js';
 
 export function wireUpEvents() {
@@ -53,6 +53,7 @@ export function wireUpEvents() {
 		requestBpmChange((state.isRecording && state.isPlaying ? (state.pendingBpm ?? state.bpm) : state.bpm) - 1);
 	});
 
+	document.getElementById('bpm-reset')?.addEventListener('click', resetBpm);
 	document.getElementById('beat-indicator').addEventListener('click', processTap);
 	document.getElementById('beat-indicator').title = 'Toque para fazer tap tempo';
 

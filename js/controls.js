@@ -33,6 +33,14 @@ const BINDINGS_KEY = 'controls:bindings:v1';
 //        confirmar sem olhar duas vezes.
 // allowRepeat: segurar a tecla repete o comando (só faz sentido para BPM +/-).
 
+/** Volta ao BPM original do style ativo (desfaz Tap Tempo e ajustes +/-). */
+export function resetBpm() {
+	const style = state.styles[state.activeStyleIndex];
+	if (!style) { setStatus('Nenhum style carregado.'); return; }
+	requestBpmChange(style.bpm);
+	setStatus(`BPM de volta ao do style: ${style.bpm}.`);
+}
+
 function bpmStep(delta) {
 	const base = (state.isRecording && state.isPlaying) ? (state.pendingBpm ?? state.bpm) : state.bpm;
 	requestBpmChange(base + delta);
@@ -64,6 +72,7 @@ export const COMMANDS = [
 	{ id: 'transport:tap', label: 'Tap Tempo', group: 'Transporte', flash: '#beat-indicator', run: processTap },
 	{ id: 'bpm:plus', label: 'BPM +', group: 'Transporte', flash: '#bpm-plus', allowRepeat: true, run: () => bpmStep(1) },
 	{ id: 'bpm:minus', label: 'BPM −', group: 'Transporte', flash: '#bpm-minus', allowRepeat: true, run: () => bpmStep(-1) },
+	{ id: 'bpm:reset', label: 'BPM do style (↺)', group: 'Transporte', flash: '#bpm-reset', run: resetBpm },
 	{ id: 'variation:minus', label: 'Variação −', group: 'Variações', flash: '#btn-var-minus', run: () => changeVariation(-1) },
 	{ id: 'variation:plus', label: 'Variação +', group: 'Variações', flash: '#btn-var-plus', run: () => changeVariation(1) },
 	{ id: 'resync', label: 'ReSync', group: 'Variações', flash: '#btn-resync', run: requestResync },

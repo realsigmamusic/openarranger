@@ -403,3 +403,4 @@ Veja o arquivo **LICENSE**.
 - Utilitário de ícones maskable por NotWoods
 - JSZip
 - Amostras do kit de fábrica: [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio, SFZ por kinwie, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, equalização e volumes calibrados nas amostras e conversão para FLAC.
+- Amostras de percussão do kit de fábrica (sticks, sidestick, bongôs e congas): [VCSL](https://github.com/sgossner/VCSL), de Versilian Studios, e [FreePats World Percussion](https://github.com/freepats/world-percussion), em domínio público (CC0). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, volumes calibrados e conversão para FLAC.

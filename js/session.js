@@ -15,7 +15,7 @@ import {
 // Conteúdo de fábrica que acompanha o app (pasta factory/ no repositório).
 // Trocar o nome do style demo é só mudar esta constante.
 const FACTORY_KIT_URL = './factory/NakedDrumKit.kit';
-const FACTORY_STYLE_URL = './factory/8Beat.style';
+const FACTORY_STYLE_URL = './factory/8BeatPop.style';
 
 /** Recarrega kits e styles salvos na sessão anterior (o app é um PWA offline, sem servidor). */
 export async function restoreLastSession() {

@@ -21,6 +21,7 @@ import { requestSection, changeVariation, cancelTransition, requestFill, current
 import { requestResync } from './resync.js';
 import { processTap } from './tap-tempo.js';
 import { requestBpmChange, toggleRecording, toggleRecordingPlayback } from './recorder.js';
+import { applyStyle } from './style-loader.js';
 
 const BINDINGS_KEY = 'controls:bindings:v1';
 
@@ -47,6 +48,17 @@ function sectionCommand(section) {
 	};
 }
 
+/** Style anterior/próximo da biblioteca (comando de pedal, área Parado). Dá a volta nas pontas. */
+function stepStyle(delta) {
+	const n = state.styles.length;
+	if (!n) { setStatus('Nenhum style na biblioteca.'); return; }
+	const idx = ((state.activeStyleIndex + delta) % n + n) % n;
+	applyStyle(idx);
+	const sel = document.getElementById('style-select');
+	if (sel) sel.value = idx;
+	setStatus(`Style: ${state.styles[idx].name}`);
+}
+
 export const COMMANDS = [
 	{ id: 'transport:toggle', label: 'Start / Stop', group: 'Transporte', flash: '#btn-play', run: togglePlay },
 	{ id: 'transport:tap', label: 'Tap Tempo', group: 'Transporte', flash: '#beat-indicator', run: processTap },
@@ -65,6 +77,8 @@ export const COMMANDS = [
 	...['Main A', 'Main B', 'Main C', 'Main D'].map(sectionCommand),
 	...['Ending A', 'Ending B', 'Ending C'].map(sectionCommand),
 	sectionCommand('Break'),
+	{ id: 'style:prev', label: 'Style anterior', group: 'Biblioteca', flash: '#style-select', run: () => stepStyle(-1) },
+	{ id: 'style:next', label: 'Próximo style', group: 'Biblioteca', flash: '#style-select', run: () => stepStyle(1) },
 	{ id: 'record:toggle', label: 'Gravar / parar e exportar', group: 'Gravação', flash: '#btn-record', run: toggleRecording },
 	{ id: 'record:play', label: 'Tocar última gravação', group: 'Gravação', flash: '#btn-play-recording', run: toggleRecordingPlayback },
 ];
@@ -120,7 +134,8 @@ const RESERVED_CODES = new Set([
 // --------------------------------------------------------------------------------------------------
 // Estado das associações
 // --------------------------------------------------------------------------------------------------
-// bindings: { [commandId]: { key: {code,label}|null, midi: {...}|null } }
+// bindings: { [commandId]: { key, midi: { playing, stopped } } } — pedal contextual:
+// o mesmo switch pode comandar uma função tocando e outra parado.
 
 let bindings = defaultBindings(); // initControls substitui pelas salvas; padrão evita corrida na abertura
 let learning = null; // { commandId, source, pendingConflict: {binding, fromId}|null }
@@ -128,14 +143,14 @@ let learning = null; // { commandId, source, pendingConflict: {binding, fromId}|
 function defaultBindings() {
 	const result = {};
 	for (const cmd of COMMANDS) {
-		result[cmd.id] = { key: DEFAULT_KEY_BINDINGS[cmd.id] ?? null, midi: null };
+		result[cmd.id] = { key: DEFAULT_KEY_BINDINGS[cmd.id] ?? null, midi: { playing: null, stopped: null } };
 	}
 	return result;
 }
 
 function emptyBindings() {
 	const result = {};
-	for (const cmd of COMMANDS) result[cmd.id] = { key: null, midi: null };
+	for (const cmd of COMMANDS) result[cmd.id] = { key: null, midi: { playing: null, stopped: null } };
 	return result;
 }
 
@@ -155,12 +170,18 @@ function sanitizeBindings(saved) {
 			result[cmd.id].key = { code: key.code, label: key.label };
 			if (typeof key.matchKey === 'string') result[cmd.id].key.matchKey = key.matchKey;
 		}
+		const validMidi = m => (m && ['pc', 'cc', 'note'].includes(m.kind)
+			&& Number.isInteger(m.channel) && m.channel >= 0 && m.channel <= 15
+			&& Number.isInteger(m.number) && m.number >= 0 && m.number <= 127
+			&& typeof m.label === 'string')
+			? { kind: m.kind, channel: m.channel, number: m.number, label: m.label } : null;
 		const midi = entry.midi;
-		if (midi && ['pc', 'cc', 'note'].includes(midi.kind)
-			&& Number.isInteger(midi.channel) && midi.channel >= 0 && midi.channel <= 15
-			&& Number.isInteger(midi.number) && midi.number >= 0 && midi.number <= 127
-			&& typeof midi.label === 'string') {
-			result[cmd.id].midi = { kind: midi.kind, channel: midi.channel, number: midi.number, label: midi.label };
+		if (midi && (midi.playing !== undefined || midi.stopped !== undefined)) {
+			result[cmd.id].midi = { playing: validMidi(midi.playing), stopped: validMidi(midi.stopped) };
+		} else {
+			// Migração: mapeamento antigo (um switch só) vale para os dois estados.
+			const migrated = validMidi(midi);
+			result[cmd.id].midi = { playing: migrated, stopped: migrated };
 		}
 	}
 	return result;
@@ -216,10 +237,12 @@ function sameBinding(source, a, b) {
 }
 
 /** Acha qual comando está associado a uma entrada (tecla ou switch do pedal). Null se nenhum. */
-function findCommandByBinding(source, binding) {
+function findCommandByBinding(source, binding, context = null) {
 	if (!binding) return null;
 	for (const cmd of COMMANDS) {
-		const current = bindings?.[cmd.id]?.[source];
+		const current = source === 'midi'
+			? bindings?.[cmd.id]?.midi?.[context]
+			: bindings?.[cmd.id]?.[source];
 		if (current && sameBinding(source, current, binding)) return cmd.id;
 	}
 	return null;
@@ -235,7 +258,8 @@ export function handleMidiBinding(binding) {
 		return;
 	}
 	if (isControlsOpen()) return; // configurando: pisada não toca música sem querer
-	const commandId = findCommandByBinding('midi', binding);
+	const context = state.isPlaying ? 'playing' : 'stopped';
+	const commandId = findCommandByBinding('midi', binding, context);
 	if (commandId) dispatchCommand(commandId);
 }
 
@@ -244,9 +268,9 @@ export function handleMidiBinding(binding) {
 // --------------------------------------------------------------------------------------------------
 
 /** Entra no modo leitura para o comando dado. source: 'key' hoje, 'midi' quando o pedal existir. */
-export function beginLearn(commandId, source = 'key') {
+export function beginLearn(commandId, source = 'key', context = 'playing') {
 	if (!COMMAND_BY_ID.has(commandId)) return;
-	learning = { commandId, source, pendingConflict: null };
+	learning = { commandId, source, context, pendingConflict: null };
 	renderControls();
 }
 
@@ -263,9 +287,9 @@ export function cancelLearn() {
  */
 export function completeLearn(source, binding) {
 	if (!learning || learning.source !== source || !binding || !bindings?.[learning.commandId]) return 'ignored';
-	const { commandId } = learning;
+	const { commandId, context } = learning;
 
-	const ownerId = findCommandByBinding(source, binding);
+	const ownerId = findCommandByBinding(source, binding, context);
 	if (ownerId && ownerId !== commandId) {
 		const pending = learning.pendingConflict;
 		const sameAsPending = pending
@@ -276,15 +300,16 @@ export function completeLearn(source, binding) {
 			renderControls();
 			return 'conflict';
 		}
-		bindings[ownerId][source] = null; // troca confirmada: libera a tecla da função antiga
+		source === 'midi' ? bindings[ownerId].midi[context] = null : bindings[ownerId][source] = null; // troca confirmada
 	}
 
-	bindings[commandId][source] = binding;
+	if (source === 'midi') bindings[commandId].midi[context] = binding;
+	else bindings[commandId][source] = binding;
 	learning = null;
 	saveBindings();
 	renderControls();
 	if (source === 'midi') {
-		setStatus(`Pedal: ${binding.label} agora comanda “${COMMAND_BY_ID.get(commandId).label}”.`);
+		setStatus(`Pedal (${context === 'playing' ? 'tocando' : 'parado'}): ${binding.label} agora comanda “${COMMAND_BY_ID.get(commandId).label}”.`);
 	}
 	return 'saved';
 }
@@ -412,39 +437,50 @@ function buildRow(cmd) {
 	});
 	row.appendChild(clearBtn);
 
-	const midi = bindings[cmd.id]?.midi;
-	const midiBadge = document.createElement('span');
-	midiBadge.className = 'controls-badge controls-badge-midi' + (midi ? '' : ' controls-badge-empty');
-	midiBadge.textContent = midi ? midi.label : '—';
-	midiBadge.title = 'Switch do pedal associado';
-	row.appendChild(midiBadge);
+	for (const [context, contextLabel] of [['playing', 'Tocando'], ['stopped', 'Parado']]) {
+		const midi = bindings[cmd.id]?.midi?.[context];
+		const area = document.createElement('span');
+		area.className = 'controls-pedal-area';
+		const areaLabel = document.createElement('span');
+		areaLabel.className = 'controls-pedal-label';
+		areaLabel.textContent = contextLabel;
+		area.appendChild(areaLabel);
 
-	const isLearningMidi = learning?.commandId === cmd.id && learning?.source === 'midi';
-	const midiLearnBtn = document.createElement('button');
-	midiLearnBtn.type = 'button';
-	midiLearnBtn.className = 'controls-btn' + (isLearningMidi ? ' controls-btn-learning' : '');
-	midiLearnBtn.textContent = isLearningMidi ? 'Pise no switch…' : 'Pedal';
-	midiLearnBtn.addEventListener('click', () => {
-		if (isLearningMidi) cancelLearn();
-		else beginLearn(cmd.id, 'midi');
-	});
-	row.appendChild(midiLearnBtn);
+		const midiBadge = document.createElement('span');
+		midiBadge.className = 'controls-badge controls-badge-midi' + (midi ? '' : ' controls-badge-empty');
+		midiBadge.textContent = midi ? midi.label : '—';
+		midiBadge.title = `Switch do pedal (${contextLabel.toLowerCase()})`;
+		area.appendChild(midiBadge);
 
-	const midiClearBtn = document.createElement('button');
-	midiClearBtn.type = 'button';
-	midiClearBtn.className = 'controls-btn controls-btn-clear';
-	midiClearBtn.textContent = '×';
-	midiClearBtn.title = `Limpar pedal de ${cmd.label}`;
-	midiClearBtn.disabled = !midi;
-	midiClearBtn.addEventListener('click', () => {
-		bindings[cmd.id].midi = null;
-		if (learning?.commandId === cmd.id && learning?.source === 'midi') learning = null;
-		saveBindings();
-		renderControls();
-	});
-	row.appendChild(midiClearBtn);
+		const isLearningMidi = learning?.commandId === cmd.id && learning?.source === 'midi' && learning?.context === context;
+		const midiLearnBtn = document.createElement('button');
+		midiLearnBtn.type = 'button';
+		midiLearnBtn.className = 'controls-btn' + (isLearningMidi ? ' controls-btn-learning' : '');
+		midiLearnBtn.textContent = isLearningMidi ? 'Pise no switch…' : 'Pedal';
+		midiLearnBtn.addEventListener('click', () => {
+			if (isLearningMidi) cancelLearn();
+			else beginLearn(cmd.id, 'midi', context);
+		});
+		area.appendChild(midiLearnBtn);
 
-	if (isLearningThis || isLearningMidi) row.classList.add('controls-row-learning');
+		const midiClearBtn = document.createElement('button');
+		midiClearBtn.type = 'button';
+		midiClearBtn.className = 'controls-btn controls-btn-clear';
+		midiClearBtn.textContent = '×';
+		midiClearBtn.title = `Limpar pedal (${contextLabel.toLowerCase()}) de ${cmd.label}`;
+		midiClearBtn.disabled = !midi;
+		midiClearBtn.addEventListener('click', () => {
+			bindings[cmd.id].midi[context] = null;
+			if (learning?.commandId === cmd.id && learning?.source === 'midi' && learning?.context === context) learning = null;
+			saveBindings();
+			renderControls();
+		});
+		area.appendChild(midiClearBtn);
+		row.appendChild(area);
+		if (isLearningMidi) row.classList.add('controls-row-learning');
+	}
+
+	if (isLearningThis) row.classList.add('controls-row-learning');
 	return row;
 }
 
@@ -480,10 +516,10 @@ export function renderControls() {
 	} else if (learning) {
 		const target = COMMAND_BY_ID.get(learning.commandId);
 		setControlsMessage(learning.source === 'midi'
-			? `Pise no switch do pedal para “${target.label}”.`
+			? `Pise no switch do pedal para “${target.label}” (${learning.context === 'playing' ? 'tocando' : 'parado'}).`
 			: `Pressione a tecla para “${target.label}” — Esc cancela.`);
 	} else {
-		setControlsMessage('Learn associa uma tecla; Pedal associa um switch do pedal MIDI. Toque, pressione ou pise para escolher.');
+		setControlsMessage('Learn associa uma tecla. Pedal associa um switch em cada estado: Tocando e Parado podem ser funções diferentes no mesmo botão.');
 	}
 }
 
@@ -541,7 +577,7 @@ export async function initControls() {
 	armableButton('controls-restore', 'Confirmar padrões?', () => {
 		// Restaurar padrões é das teclas; as associações do pedal são do músico e ficam.
 		const restored = defaultBindings();
-		for (const cmd of COMMANDS) restored[cmd.id].midi = bindings[cmd.id]?.midi ?? null;
+		for (const cmd of COMMANDS) restored[cmd.id].midi = bindings[cmd.id]?.midi ?? { playing: null, stopped: null };
 		bindings = restored;
 		learning = null;
 		saveBindings();

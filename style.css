@@ -15,6 +15,7 @@ body {
 	color: #ffffff;
 	font-family: sans-serif;
 	height: 100vh;
+	height: 100dvh;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -24,6 +25,12 @@ body {
 header {
 	background: linear-gradient(145deg, #2b2b2b, #121212);
 	font-family: 'Doto', monospace;
+	/* Área do LCD com tamanho fixo proporcional: nunca cresce nem espreme a grade */
+	flex: 0 0 26dvh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	min-height: 0;
 }
 
 h1 {
@@ -52,6 +59,8 @@ h1 {
 	overflow: hidden;
 	border: 0.25rem solid #111;
 	margin: 0 0.3rem;
+	flex: 1;
+	min-height: 0;
 }
 
 .lcd-content {
@@ -133,6 +142,9 @@ h1 {
 .status-bar {
 	font-size: 0.85rem;
 	opacity: 0.8;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	border-top: 1px solid rgba(0,0,0,0.15);
 	border-bottom: 1px solid rgba(0,0,0,0.15);
 	padding: 0.15rem 0;
@@ -329,13 +341,15 @@ h1 {
 
 /* GRADE */
 .grid-container {
-	flex: 1;
+	/* Área dos pads com tamanho fixo proporcional: sempre inteira na tela */
+	flex: 0 0 74dvh;
 	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	grid-template-rows: repeat(5, 1fr);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-rows: repeat(5, minmax(0, 1fr));
 	gap: 0.5rem;
 	padding: 0.5rem;
 	min-height: 0;
+	overflow: hidden;
 }
 
 .intro-btn  { background: #ff6f00; color: white; }
@@ -355,7 +369,10 @@ h1 {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 2rem;
+	gap: clamp(0.25rem, 3dvh, 2rem);
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
 }
  
 .bar-counter {
@@ -768,7 +785,7 @@ h1 {
 	background: none;
 	border: none;
 	color: inherit;
-	font-size: 1.5em;
+	font-size: 0.95em;
 	line-height: 1;
 	padding: 0 0.15em;
 	cursor: pointer;

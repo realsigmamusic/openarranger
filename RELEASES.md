@@ -33,9 +33,9 @@
 
 # Versões anteriores
 
-## v3.1.0 — Pedal contextual
+## v3.1.0
 
-**Título:** `OpenArranger v3.1.0 — Pedal contextual`
+**Título:** `OpenArranger v3.1.0`
 
 ```markdown
 ## Novidades
@@ -56,9 +56,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v3.0.0...v3.1.0
 ```
 
-## v3.0.0 — Pedal MIDI
+## v3.0.0
 
-**Título:** `OpenArranger v3.0.0 — Pedal MIDI`
+**Título:** `OpenArranger v3.0.0`
 
 ```markdown
 ## Novidades
@@ -77,9 +77,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.9.2...v3.0.0
 ```
 
-## v2.9.0 — Botão Cancel
+## v2.9.0
 
-**Título:** `OpenArranger v2.9.0 — Botão Cancel`
+**Título:** `OpenArranger v2.9.0`
 
 ```markdown
 ## Novidades
@@ -98,9 +98,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.8.0...v2.9.0
 ```
 
-## v2.8.0 — Controle pelo teclado
+## v2.8.0
 
-**Título:** `OpenArranger v2.8.0 — Controle pelo teclado do computador`
+**Título:** `OpenArranger v2.8.0`
 
 ```markdown
 ## Novidades
@@ -117,9 +117,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.7.0...v2.8.0
 ```
 
-## v2.7.0 — Variação +/− e viradas contextuais
+## v2.7.0
 
-**Título:** `OpenArranger v2.7.0 — Variação +/− e viradas contextuais`
+**Título:** `OpenArranger v2.7.0`
 
 ```markdown
 ## Novidades
@@ -136,9 +136,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.5.0...v2.7.0
 ```
 
-## v2.5.0 — ReSync
+## v2.5.0
 
-**Título:** `OpenArranger v2.5.0 — ReSync`
+**Título:** `OpenArranger v2.5.0`
 
 ```markdown
 ## Novidades
@@ -156,9 +156,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.4.0...v2.5.0
 ```
 
-## v2.4.0 — Gerenciar a biblioteca
+## v2.4.0
 
-**Título:** `OpenArranger v2.4.0 — Gerenciamento de styles e kits`
+**Título:** `OpenArranger v2.4.0`
 
 ```markdown
 ## Novidades
@@ -170,9 +170,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.3.5...v2.4.0
 ```
 
-## v2.3.5 — Refatoração
+## v2.3.5
 
-**Título:** `OpenArranger v2.3.5 — Ajustes internos`
+**Título:** `OpenArranger v2.3.5`
 
 ```markdown
 ## Melhorias
@@ -185,9 +185,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.3.2...v2.3.5
 ```
 
-## v2.3.2 — Ajustes de BPM e MIDI
+## v2.3.2
 
-**Título:** `OpenArranger v2.3.2 — Ajustes de BPM e exportação MIDI`
+**Título:** `OpenArranger v2.3.2`
 
 ```markdown
 ## Melhorias
@@ -219,9 +219,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.1.2...v2.3.1
 ```
 
-## v2.1.2 — Feedback tátil
+## v2.1.2
 
-**Título:** `OpenArranger v2.1.2 — Feedback tátil`
+**Título:** `OpenArranger v2.1.2`
 
 ```markdown
 ## Novidades
@@ -234,9 +234,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.1.1...v2.1.2
 ```
 
-## v2.1.1 — Seções ausentes
+## v2.1.1
 
-**Título:** `OpenArranger v2.1.1 — Botões de seções ausentes`
+**Título:** `OpenArranger v2.1.1`
 
 ```markdown
 ## Melhorias
@@ -246,9 +246,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v2.1.0...v2.1.1
 ```
 
-## v2.0.0 — SubRhythm
+## v2.0.0
 
-**Título:** `OpenArranger v2.0.0 — SubRhythm`
+**Título:** `OpenArranger v2.0.0`
 
 ```markdown
 ## Novidades
@@ -262,9 +262,9 @@
 **Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v1.0.0...v2.0.0
 ```
 
-## v1.0.0 — Primeira versão
+## v1.0.0
 
-**Título:** `OpenArranger v1.0.0 — Primeira versão`
+**Título:** `OpenArranger v1.0.0`
 
 ```markdown
 ## Novidades

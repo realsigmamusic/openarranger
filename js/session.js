@@ -14,8 +14,14 @@ import {
 
 // Conteúdo de fábrica que acompanha o app (pasta factory/ no repositório).
 // Trocar o nome do style demo é só mudar esta constante.
-const FACTORY_KIT_URL = './factory/NakedDrumKit.kit';
-const FACTORY_STYLE_URL = './factory/8BeatPop.style';
+// Cada item tem flag própria com versão: item novo (ou nova versão de um item)
+// é semeado uma vez para todo mundo, inclusive quem já usa o app; item excluído
+// não ressuscita. Para atualizar um item de fábrica, suba a versão dele aqui.
+const FACTORY_ITEMS = [
+	{ kind: 'kit', url: './factory/NakedDrumKit.kit', flag: 'factory:seeded:NakedDrumKit@2' },
+	{ kind: 'style', url: './factory/8BeatPop.style', flag: 'factory:seeded:8BeatPop@1' },
+	{ kind: 'style', url: './factory/16BeatBallad.style', flag: 'factory:seeded:16BeatBallad@2' },
+];
 
 /** Recarrega kits e styles salvos na sessão anterior (o app é um PWA offline, sem servidor). */
 export async function restoreLastSession() {
@@ -79,12 +85,15 @@ async function fetchFactoryFile(url) {
  * na próxima abertura — a flag só é gravada depois que os dois carregam.
  */
 async function seedFactoryContent() {
-	if (await dbLoad(FACTORY_SEEDED)) return;
+	const pending = [];
+	for (const item of FACTORY_ITEMS) {
+		if (!(await dbLoad(item.flag))) pending.push(item);
+	}
+	if (!pending.length) return;
 
 	const hadKits = state.kits.length > 0;
 	const hadStyles = state.styles.length > 0;
 	const prevActiveStyle = state.activeStyleIndex;
-	// Seleção atual de kits, para a semeadura não roubá-la de quem já usa o app
 	const keepKit = (id) => {
 		const [ki, si] = document.getElementById(id).value.split(':').map(Number);
 		return state.kits[ki] ? { entry: state.kits[ki], si } : null;
@@ -94,35 +103,35 @@ async function seedFactoryContent() {
 		: null;
 
 	try {
-		setStatus('Carregando kit e style de fábrica...');
-		const [kitFile, styleFile] = await Promise.all([
-			fetchFactoryFile(FACTORY_KIT_URL),
-			fetchFactoryFile(FACTORY_STYLE_URL),
-		]);
-
-		const kitEntry = await loadKitFile(kitFile, null, false);
-		if (!kitEntry) throw new Error('kit de fábrica inválido');
-		await saveKit(kitEntry, kitFile);
-		// Com keep, os selects são remontados sem trocar o kit que já estava tocando;
-		// sem kits anteriores, o de fábrica já fica selecionado nos dois canais
-		updateKitSelect(-1, keep);
-
-		const styleEntry = await loadStyleFile(styleFile);
-		if (!styleEntry) throw new Error('style de fábrica inválido');
-		await saveStyle(styleEntry, styleFile);
-		if (!hadStyles) {
-			const idx = state.styles.indexOf(styleEntry);
+		setStatus('Carregando conteúdo de fábrica...');
+		let firstStyle = null;
+		for (const item of pending) {
+			const file = await fetchFactoryFile(item.url);
+			if (item.kind === 'kit') {
+				const entry = await loadKitFile(file, null, false);
+				if (!entry) throw new Error('kit de fábrica inválido');
+				await saveKit(entry, file);
+				updateKitSelect(-1, keep);
+			} else {
+				const entry = await loadStyleFile(file);
+				if (!entry) throw new Error('style de fábrica inválido');
+				await saveStyle(entry, file);
+				firstStyle ??= entry;
+			}
+			await dbSave(item.flag, true);
+		}
+		if (!hadStyles && firstStyle) {
+			const idx = state.styles.indexOf(firstStyle);
 			applyStyle(idx);
 			document.getElementById('style-select').value = idx;
 			await syncStyleManifest();
 		} else if (prevActiveStyle >= 0) {
 			document.getElementById('style-select').value = prevActiveStyle;
 		}
-
 		await dbSave(FACTORY_SEEDED, true);
 		setStatus(hadKits || hadStyles
-			? 'Kit e style de fábrica adicionados à biblioteca.'
-			: 'Kit e style de fábrica prontos. Aperte Start!');
+			? 'Conteúdo de fábrica adicionado à biblioteca.'
+			: 'Kit e styles de fábrica prontos. Aperte Start!');
 	} catch (e) {
 		console.warn('Semeadura de fábrica não realizada:', e);
 		if (!hadKits && !hadStyles) setStatus('Carregue um .kit e um .style para começar.');

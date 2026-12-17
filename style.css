@@ -14,8 +14,9 @@ body {
 	background-color: #121212;
 	color: #ffffff;
 	font-family: sans-serif;
-	height: 100vh;
-	height: 100dvh;
+	position: fixed;
+	inset: 0;
+	height: 100svh;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -26,7 +27,7 @@ header {
 	background: linear-gradient(145deg, #2b2b2b, #121212);
 	font-family: 'Doto', monospace;
 	/* Área do LCD com tamanho fixo proporcional: nunca cresce nem espreme a grade */
-	flex: 0 0 26dvh;
+	flex: 26 1 0;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -59,7 +60,6 @@ h1 {
 	overflow: hidden;
 	border: 0.25rem solid #111;
 	margin: 0 0.3rem;
-	flex: 1;
 	min-height: 0;
 }
 
@@ -340,9 +340,14 @@ h1 {
 }
 
 /* GRADE */
+.grid-container > * {
+	min-height: 0;
+	min-width: 0;
+}
+
 .grid-container {
 	/* Área dos pads com tamanho fixo proporcional: sempre inteira na tela */
-	flex: 0 0 74dvh;
+	flex: 74 1 0;
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	grid-template-rows: repeat(5, minmax(0, 1fr));

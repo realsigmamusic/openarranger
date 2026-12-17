@@ -31,7 +31,8 @@ const ASSETS = [
 	'./assets/vendor/jszip.min.js',
 	'./assets/Doto-Black.ttf',
 	'./factory/NakedDrumKit.kit',
-	'./factory/8BeatPop.style'
+	'./factory/8Beat.style',
+	'./factory/16Beat.style'
 ];
 
 self.addEventListener('install', (e) => {

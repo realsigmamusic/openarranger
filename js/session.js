@@ -19,8 +19,8 @@ import {
 // não ressuscita. Para atualizar um item de fábrica, suba a versão dele aqui.
 const FACTORY_ITEMS = [
 	{ kind: 'kit', url: './factory/NakedDrumKit.kit', flag: 'factory:seeded:NakedDrumKit@2' },
-	{ kind: 'style', url: './factory/8BeatPop.style', flag: 'factory:seeded:8BeatPop@1' },
-	{ kind: 'style', url: './factory/16BeatBallad.style', flag: 'factory:seeded:16BeatBallad@2' },
+	{ kind: 'style', url: './factory/8Beat.style', flag: 'factory:seeded:8Beat@1' },
+	{ kind: 'style', url: './factory/16Beat.style', flag: 'factory:seeded:16Beat@2' },
 ];
 
 /** Recarrega kits e styles salvos na sessão anterior (o app é um PWA offline, sem servidor). */

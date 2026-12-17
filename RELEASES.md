@@ -33,6 +33,29 @@
 
 # Versões anteriores
 
+## v3.1.0 — Pedal contextual
+
+**Título:** `OpenArranger v3.1.0 — Pedal contextual`
+
+```markdown
+## Novidades
+- **Pedal contextual — Tocando e Parado:** o mesmo switch do pedal agora pode fazer uma coisa com a música tocando e outra com ela parada. Na tela de Controles, cada função ganhou duas áreas de Learn, **Tocando** e **Parado**; o app decide pelo estado no instante em que você pisa, sem banco, sem combinação e sem atraso. Com um pedal de 4 switches, um mapa que funciona bem ao vivo: tocando, **Variação −, Variação +, Fill, ReSync**; parado, os mesmos switches viram **style anterior, próximo style, Tap Tempo e Play**. Quem não usa ReSync pode mapear outra função no lugar — o mapa é seu.
+- **Style anterior / próximo style:** dois comandos novos para navegar pela biblioteca sem tirar a mão do instrumento, mapeáveis no pedal (e no teclado). Ao trocar, o kit declarado pelo style entra junto, como já acontecia.
+- **BPM de volta ao do style:** o ícone **↺** ao lado do rótulo **Bpm** devolve o andamento original do style carregado, tocando ou parado — útil depois de ajustar o BPM para uma música e querer voltar ao ponto de partida. Também é um comando mapeável no pedal e no teclado.
+- **Percussão no kit de fábrica:** o kit agora traz sticks (31), side stick (37), bongôs (60/61) e congas (62–64) em General MIDI, além da bateria — amostras da VCSL e do FreePats World Percussion (CC0), com EQ e volume calibrados para sentar junto do kit. E o style de fábrica **8BeatPop**, já editado para usar a percussão.
+
+## Correções
+- Corrigido o layout em telas baixas: o LCD e a grade de pads agora têm proporções fixas da tela, então um nome de style ou kit comprido não espreme mais os pads nem deixa botão cortado fora da tela.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 3.1.0. Se estiver tocando ou com o pedal conectado, o botão **Atualizar o app** avisa antes, porque a recarga para a música e desconecta o pedal.
+- Quem já tinha switches associados não perde nada: a associação antiga vale para Tocando e Parado, e você refina depois se quiser.
+- Compatível com `.style`, `.kit`, gravações e associações de teclado existentes.
+- Continua grátis, aberto e sem login.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v3.0.0...v3.1.0
+```
+
 ## v3.0.0 — Pedal MIDI
 
 **Título:** `OpenArranger v3.0.0 — Pedal MIDI`

@@ -1,4 +1,4 @@
-const CACHE_NAME = '3.1.0';
+const CACHE_NAME = '3.1.1';
 const ASSETS = [
 	'./',
 	'./index.html',

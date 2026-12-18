@@ -30,7 +30,7 @@
 
 O OpenArranger emula teclados arranjadores físicos no navegador, com latência de áudio mínima e funcionamento **100% offline** (PWA). Projetado para músicos solo que tocam ao vivo, permite o controle em tempo real de padrões de bateria não-lineares (Mains, Fills, Intros, Endings, Breaks) — e agora também **grava e exporta sua performance como MIDI quantizado**.
 
-[![Screenshot](screenshot.gif)](screenshot.gif)
+[![Screenrecorder](screenrecorder.gif)](screenrecorder.gif)
 
 [↑ Voltar ao sumário](#sumário)
 

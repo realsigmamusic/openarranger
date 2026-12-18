@@ -3,7 +3,7 @@
 ## Convenções
 
 - **Tag:** `vMAJOR.MINOR.PATCH` (ex.: `v2.5.0`). Deve coincidir com o `CACHE_NAME` do `sw.js`, que é a versão exibida no app.
-- **Título do release:** `OpenArranger vX.Y.Z — resumo curto` (até ~6 palavras, sem ponto final).
+- **Título do release:** `OpenArranger vX.Y.Z`.
 - **Versionamento:** MAJOR para mudança que quebra compatibilidade (ex.: formato de `.style`/`.kit`); MINOR para recurso novo; PATCH para correção ou ajuste interno.
 - **Seções:** use apenas as que se aplicam, sempre nesta ordem: Novidades, Melhorias, Correções, Notas de atualização.
 - **Redação:** português, frases curtas, verbos no passado ou substantivos (“Adicionado…”, “Corrigido…”) — escolha um e mantenha em todos os releases. Descreva o efeito para o músico, não o arquivo alterado.
@@ -32,6 +32,28 @@
 ---
 
 # Versões anteriores
+
+## v3.2.0
+
+**Título:** `OpenArranger v3.2.0`
+
+```markdown
+## Novidades
+- **EQ global:** botão **EQ** no LCD abre cinco faders verticais — highpass, graves, médios, agudos e lowpass — para adaptar o som ao ambiente e à caixa de som sem mexer nos samples do kit. Vale para Rhythm e SubRhythm juntos, fica salvo no aparelho e dois toques rápidos num fader zeram só aquela banda.
+- **Dois styles de fábrica:** além do **8Beat**, animado, o app agora traz o **16Beat**, lento para baladas — os dois com viradas contextualizadas preenchidas, para a primeira impressão já mostrar o que o app faz rápido e devagar.
+- **Mais percussão no kit de fábrica:** tambourine, cowbell, vibraslap, cabasa, maracas, claves, shaker e bell tree entraram no kit, em General MIDI, com EQ e volume calibrados junto do resto da bateria.
+
+## Melhorias
+- Quem já usa o app recebe o kit e os styles de fábrica atualizados na primeira abertura, substituindo os de mesmo nome sem duplicar a biblioteca e sem trocar o que você já estava tocando. Item de fábrica excluído não volta.
+- O chimbal aberto não se corta mais sozinho: uma batida fraca depois de uma forte soma como num prato de verdade, e o fechado continua cortando o aberto.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 3.2.0. Se estiver tocando ou com o pedal conectado, o botão **Atualizar o app** avisa antes, porque a recarga para a música e desconecta o pedal.
+- Compatível com `.style`, `.kit`, gravações e associações de teclado e pedal existentes.
+- Continua grátis, aberto e sem login.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v3.1.1...v3.2.0
+```
 
 ## v3.1.0
 

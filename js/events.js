@@ -171,6 +171,21 @@ function wireEq() {
 			out.textContent = fmt(values[key]);
 			applyEq(values);
 		});
+		input.title = 'Dois toques para zerar';
+		// dblclick não é confiável no mobile: detecta dois toques rápidos na mão
+		let lastTap = 0;
+		input.addEventListener('pointerup', () => {
+			const now = performance.now();
+			if (now - lastTap < 350) {
+				values[key] = EQ_DEFAULT[key];
+				input.value = values[key];
+				out.textContent = fmt(values[key]);
+				applyEq(values);
+				lastTap = 0;
+			} else {
+				lastTap = now;
+			}
+		});
 		row.append(input, out);
 		box.append(row);
 		sliders[key] = { input, out, fmt };

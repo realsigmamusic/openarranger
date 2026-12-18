@@ -1,4 +1,4 @@
-const CACHE_NAME = '3.1.1';
+const CACHE_NAME = '3.2.0';
 const ASSETS = [
 	'./',
 	'./index.html',
@@ -26,6 +26,7 @@ const ASSETS = [
 	'./js/tap-tempo.js',
 	'./js/ui.js',
 	'./js/utils.js',
+	'./js/eq.js',
 	'./manifest.json',
 	'./assets/maskable_icon_x512.png',
 	'./assets/vendor/jszip.min.js',

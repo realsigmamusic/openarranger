@@ -6,6 +6,7 @@ import { state } from './state.js';
 import { setStatus, updateUI, startCounterLoop, stopCounterLoop } from './ui.js';
 import { startBar, scheduler } from './scheduler.js';
 import { stopRecording } from './recorder.js';
+import { buildEqChain } from './eq.js';
 
 /** Cria o AudioContext e os canais de volume (Rhythm/SubRhythm), se ainda não existirem. */
 export function initAudio() {
@@ -16,12 +17,13 @@ export function initAudio() {
 	}
 	if (!state.audioCtx) {
 		state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+		const eqIn = buildEqChain(state.audioCtx);
 		state.masterGain = state.audioCtx.createGain();
 		state.masterGain.gain.value = state.masterVolume;
-		state.masterGain.connect(state.audioCtx.destination);
+		state.masterGain.connect(eqIn);
 		state.masterGainSub = state.audioCtx.createGain();
 		state.masterGainSub.gain.value = state.masterVolumeSub;
-		state.masterGainSub.connect(state.audioCtx.destination);
+		state.masterGainSub.connect(eqIn);
 	}
 }
 

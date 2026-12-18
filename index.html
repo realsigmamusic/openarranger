@@ -47,21 +47,22 @@
 			<div class="lcd-content">
 				<div class="header-top">
 					<div class="load-zone">
+						<button id="btn-library" class="info-btn" title="Gerenciar styles e kits (excluir)">
+							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 7v4M9.5 7v4"/></svg>
+						</button>
 						<div class="style-selector">
 							<select id="style-select" title="Styles carregados"></select>
 							<button id="btn-add-style" class="load-btn" title="Adicionar style">Style</button>
 						</div>
-						<button id="btn-library" class="info-btn" title="Gerenciar styles e kits (excluir)">
-							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 7v4M9.5 7v4"/></svg>
-						</button>
 						<button id="btn-controls" class="load-btn" title="Controles: associar teclas do computador às funções">Learn</button>
-					<button id="btn-debug" class="info-btn" title="Info">i</button>
+						<button id="btn-debug" class="info-btn" title="Info">i</button>
 					</div>
 				</div>
 				<div class="style-selector">
 					<select id="kit-select-rhythm" title="SFZ Rhythm"></select>
 					<select id="kit-select-sub" title="SFZ SubRhythm"></select>
 					<button id="btn-load-kit" class="load-btn" title="Carregar drumkit">Kit</button>
+					<button id="btn-eq" class="load-btn" title="EQ global: adaptar o som ao ambiente">EQ</button>
 				</div>
 				<div id="status-bar" class="status-bar">Inicializando...</div>
 				<div class="transport-zone">
@@ -129,6 +130,18 @@
 		</div>
 	</div>
 
+
+	<div id="eq-modal" class="debug-modal" style="display:none;">
+		<div class="debug-content">
+			<button id="close-eq" class="close-btn">✕</button>
+			<h2>EQ global</h2>
+			<p>Adapta o som ao ambiente sem mexer no kit. Vale para Rhythm e SubRhythm juntos e fica salvo.</p>
+			<br>
+			<div id="eq-sliders"></div>
+			<br>
+			<p><button id="eq-reset" class="controls-btn" type="button">Zerar EQ</button></p>
+		</div>
+	</div>
 	<div id="library-modal" class="debug-modal" style="display:none;">
 		<div class="debug-content library-content">
 			<button id="close-library" class="close-btn">✕</button>

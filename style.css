@@ -797,3 +797,13 @@ h1 {
 	opacity: 0.75;
 }
 #bpm-reset:hover, #bpm-reset:active { opacity: 1; }
+
+.eq-row { display: flex; align-items: center; gap: 0.75rem; margin: 0.6rem 0; }
+.eq-row span { flex: 0 0 9.5rem; }
+.eq-row input { flex: 1; }
+.eq-row output { flex: 0 0 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+#eq-sliders { display: flex; justify-content: space-between; gap: 0.5rem; }
+.eq-row { flex-direction: column; align-items: center; text-align: center; margin: 0; flex: 1; }
+.eq-row span { flex: none; font-size: 0.8rem; min-height: 2.2em; }
+.eq-row output { flex: none; text-align: center; }
+.eq-fader { writing-mode: vertical-lr; direction: rtl; width: 2rem; height: 11rem; }

@@ -18,6 +18,8 @@ import { requestResync } from './resync.js';
 import { requestSection, changeVariation, cancelTransition } from './sections.js';
 import { openControls, resetBpm } from './controls.js';
 import { isPedalConnected } from './midi-controls.js';
+import { loadEq, applyEq, EQ_DEFAULT } from './eq.js';
+import { initAudio } from './sample-player.js';
 
 export function wireUpEvents() {
 	// Select focado captura todas as teclas (ver isTypingTarget em controls.js) e
@@ -93,6 +95,7 @@ export function wireUpEvents() {
 	document.getElementById('btn-play-recording').addEventListener('click', toggleRecordingPlayback);
 	document.getElementById('btn-debug').addEventListener('click', showDebugInfo);
 	document.getElementById('btn-controls').addEventListener('click', openControls);
+	wireEq();
 	document.getElementById('btn-library').addEventListener('click', openLibrary);
 	document.getElementById('close-library').addEventListener('click', closeLibrary);
 	document.getElementById('library-modal').addEventListener('click', e => {
@@ -137,4 +140,52 @@ export function wireUpEvents() {
 
 	document.getElementById('btn-var-plus').addEventListener('click', () => changeVariation(1));
 	document.getElementById('btn-var-minus').addEventListener('click', () => changeVariation(-1));
+}
+
+// ---------- EQ global ----------
+const EQ_ROWS = [
+	['hpf', 'Hipass', 20, 500, v => `${Math.round(v)} Hz`],
+	['low', '100 Hz', -16, 16, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`],
+	['mid', '1 kHz', -16, 16, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`],
+	['high', '8 kHz', -16, 16, v => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`],
+	['lpf', 'Lowpass', 3000, 20000, v => `${(v / 1000).toFixed(1)} kHz`],
+];
+
+function wireEq() {
+	const modal = document.getElementById('eq-modal');
+	const box = document.getElementById('eq-sliders');
+	const values = loadEq();
+	const sliders = {};
+	for (const [key, label, min, max, fmt] of EQ_ROWS) {
+		const row = document.createElement('label');
+		row.className = 'eq-row';
+		row.innerHTML = `<span>${label}</span>`;
+		const input = document.createElement('input');
+		input.type = 'range'; input.className = 'eq-fader'; input.min = min; input.max = max;
+		input.step = key === 'hpf' || key === 'lpf' ? 1 : 0.5;
+		input.value = values[key];
+		const out = document.createElement('output');
+		out.textContent = fmt(values[key]);
+		input.addEventListener('input', () => {
+			values[key] = Number(input.value);
+			out.textContent = fmt(values[key]);
+			applyEq(values);
+		});
+		row.append(input, out);
+		box.append(row);
+		sliders[key] = { input, out, fmt };
+	}
+	document.getElementById('btn-eq').addEventListener('click', () => {
+		initAudio();
+		modal.style.display = 'flex';
+	});
+	document.getElementById('close-eq').addEventListener('click', () => modal.style.display = 'none');
+	document.getElementById('eq-reset').addEventListener('click', () => {
+		Object.assign(values, EQ_DEFAULT);
+		for (const [key] of EQ_ROWS) {
+			sliders[key].input.value = values[key];
+			sliders[key].out.textContent = sliders[key].fmt(values[key]);
+		}
+		applyEq(values);
+	});
 }

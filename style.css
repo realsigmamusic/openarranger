@@ -803,7 +803,8 @@ h1 {
 .eq-row input { flex: 1; }
 .eq-row output { flex: 0 0 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
 #eq-sliders { display: flex; justify-content: space-between; gap: 0.5rem; }
-.eq-row { flex-direction: column; align-items: center; text-align: center; margin: 0; flex: 1; }
+.eq-row { flex-direction: column; align-items: center; text-align: center; flex: 1; }
 .eq-row span { flex: none; font-size: 0.8rem; min-height: 2.2em; }
 .eq-row output { flex: none; text-align: center; }
 .eq-fader { writing-mode: vertical-lr; direction: rtl; width: 2rem; height: 11rem; }
+output { font-size: 0.72rem; }

@@ -6,25 +6,29 @@
 
 **Seu baterista de bolso.** Acompanhamento de bateria e percussão ao vivo para quem toca sozinho — violão e voz, guitarra, acompanhando um cantor — com viradas, variações, intros, endings e breaks comandados em tempo real pela tela, pelo teclado do notebook ou por **pedal MIDI** (Bluetooth ou USB). Open-source, roda no navegador, funciona **100% offline** (PWA), sem login, sem conta e sem enviar dado nenhum. Já abre com **kit e dois styles de fábrica** prontos para tocar.
 
+<a id="sumario"></a>
+
 ## Sumário
 
-- [Visão Geral](#visão-geral)
+- [Visão Geral](#visao-geral)
 - [Principais Recursos](#principais-recursos)
-- [Gravação e Exportação MIDI](#gravação-e-exportação-midi)
+- [Gravação e Exportação MIDI](#gravacao-e-exportacao-midi)
 - [ReSync](#resync)
 - [Cancel](#cancel)
 - [Controle pelo Teclado](#controle-pelo-teclado)
 - [Pedal MIDI](#pedal-midi)
 - [EQ Global](#eq-global)
-- [Compatibilidade: o que funciona e o que ainda não](#compatibilidade-o-que-funciona-e-o-que-ainda-não)
+- [Compatibilidade: o que funciona e o que ainda não](#compatibilidade-o-que-funciona-e-o-que-ainda-nao)
 - [Kit de Som (`.kit`)](#kit-de-som-kit)
-- [Kit de Fábrica](#kit-de-fábrica)
+- [Kit de Fábrica](#kit-de-fabrica)
 - [Estilo (`.style`)](#estilo-style)
 - [Link de Kits por Style](#link-de-kits-por-style)
-- [Boas Práticas para Criação de Styles](#boas-práticas-para-criação-de-styles)
-- [Boas Práticas para Criação de Kits](#boas-práticas-para-criação-de-kits)
-- [Dicas de Palco e Solução de Problemas](#dicas-de-palco-e-solução-de-problemas)
-- [Licença e Créditos](#licença-e-créditos)
+- [Boas Práticas para Criação de Styles](#boas-praticas-para-criacao-de-styles)
+- [Boas Práticas para Criação de Kits](#boas-praticas-para-criacao-de-kits)
+- [Dicas de Palco e Solução de Problemas](#dicas-de-palco-e-solucao-de-problemas)
+- [Licença e Créditos](#licenca-e-creditos)
+
+<a id="visao-geral"></a>
 
 ## Visão Geral
 
@@ -32,7 +36,9 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com latência 
 
 [![Screenrecorder](screenrecorder.gif)](screenrecorder.gif)
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="principais-recursos"></a>
 
 ## Principais Recursos
 
@@ -57,7 +63,9 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com latência 
 - **Padrões abertos:** arquivos MIDI, SFZ e JSON legíveis e editáveis
 - **Arquitetura desacoplada:** kits e estilos são intercambiáveis
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="gravacao-e-exportacao-midi"></a>
 
 ## Gravação e Exportação MIDI
 
@@ -73,7 +81,9 @@ O arquivo exportado é um MIDI Format 1 com:
 
 Mudanças de BPM feitas durante a gravação respeitam a quantização escolhida, para que o tempo gravado caia no grid junto com as notas.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="resync"></a>
 
 ## ReSync
 
@@ -92,7 +102,9 @@ Botão grande (embaixo, entre o Break e o Start) que corrige o compasso ao vivo,
 - Notas já agendadas no áudio não podem ser recolhidas: se você apertar nos últimos ~100 ms antes da metade, o corte pode não acontecer e a barra de status avisa.
 - O ReSync só funciona com a música tocando.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="cancel"></a>
 
 ## Cancel
 
@@ -105,11 +117,15 @@ Botão ao lado do Break, na fileira de performance: o botão de "arrependi" do p
 - No teclado, a tecla padrão é **`N`** (ao lado do `B` do Break), remapeável no modo Learn como qualquer outro comando. Quem já tinha associações salvas recebe a tecla automaticamente, sem perder o mapa próprio.
 - O Cancel só funciona com a música tocando.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="controle-pelo-teclado"></a>
 
 ## Controle pelo Teclado
 
 Quem toca com um notebook ao lado pode comandar o OpenArranger pelo **teclado do computador**, sem tocar na tela. Apertar uma tecla faz exatamente o mesmo que tocar no botão correspondente — mesma quantização, mesmo comportamento. Apertar a tecla da Main atual, por exemplo, reinicia a seção do compasso 1, igual a clicar nela.
+
+<a id="mapa-padrao"></a>
 
 ### Mapa padrão
 
@@ -128,6 +144,8 @@ O app já vem com um mapa pensado para a ergonomia de um teclado de notebook: m�
 | `;` | Tap Tempo |
 | `/` | ReSync |
 
+<a id="modo-learn"></a>
+
 ### Modo Learn
 
 No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**: clique nele, pressione a tecla desejada e ela passa a comandar aquela função. Assim, cada músico escolhe quais funções quer controlar pelo teclado e com quais teclas.
@@ -138,11 +156,15 @@ No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**
 - As teclas `;` e `/` funcionam tanto em teclado **ABNT2** quanto americano.
 - Enquanto você digita no campo de BPM, as teclas não comandam o app. Depois de usar um seletor (ritmo, kit, quantização), o foco volta para a página e o teclado responde na hora. Segurar uma tecla não dispara a função repetida (exceto BPM +/−, onde repetir é útil).
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="pedal-midi"></a>
 
 ## Pedal MIDI
 
 Quem toca violão ou guitarra com as duas mãos ocupadas pode comandar o OpenArranger com um **pedal MIDI** de chão — Bluetooth ou USB (desenvolvido com o M-VAVE Chocolate). Pisar no switch faz exatamente o mesmo que tocar no botão da tela, com a mesma quantização, e o botão pisca para confirmar.
+
+<a id="conectando"></a>
 
 ### Conectando
 
@@ -153,6 +175,8 @@ O nome do aparelho conectado aparece ao lado dos botões.
 
 > O suporte a MIDI em páginas web existe no Chrome (Android e computador). No Chrome do Android, o caminho MIDI comum só enxerga aparelho plugado no USB — por isso o Bluetooth usa o botão próprio. No iPhone, o Safari não oferece nenhum dos dois recursos.
 
+<a id="associando-os-switches-learn"></a>
+
 ### Associando os switches (Learn)
 
 Na tela de Controles, cada função tem, além da tecla, uma coluna **Pedal**: toque em **Pedal** na função desejada e **pise no switch** que vai comandá-la. Pronto — não é preciso configurar o pedal nem saber que mensagem ele manda: o app entende Program Change, Control Change e Note On, e guarda a associação no aparelho, sem login.
@@ -161,6 +185,8 @@ Na tela de Controles, cada função tem, além da tecla, uma coluna **Pedal**: t
 - Soltar o switch não dispara nada; segurar não repete (exceto BPM +/−).
 - O × ao lado limpa a associação da função. Restaurar os padrões das teclas não mexe no pedal.
 - Com 4 switches, um mapa inicial que funciona bem ao vivo: **Variação −, Variação +, Fill, ReSync**. O comando **Fill** é genérico: solta a virada da variação atual e volta para a mesma Main (no Main B, toca o Fill In BB e retorna ao Main B) — um switch só para virada, sem gastar quatro com Fill In A/B/C/D. Ele não tem tecla padrão porque na tela e no teclado basta tocar o Fill In da letra atual; o comando existe para o pedal.
+
+<a id="pedal-contextual-tocando-e-parado"></a>
 
 ### Pedal contextual: Tocando e Parado
 
@@ -177,7 +203,9 @@ Com um pedal de 4 switches, um mapa que funciona bem ao vivo:
 
 É só um exemplo: quem não usa ReSync pode mapear Break ou qualquer outra função no lugar. **Play/Stop é um comando só**, mapeável em qualquer uma das áreas (ou nas duas). Conflito só existe dentro da mesma área — o mesmo switch em Fill (Tocando) e Tap Tempo (Parado) não é conflito. Quem já tinha switches associados antes não perde nada: a associação antiga vale para as duas áreas, e você refina depois se quiser.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="eq-global"></a>
 
 ## EQ Global
 
@@ -189,7 +217,9 @@ O botão **EQ** no LCD abre cinco faders verticais para adaptar o som ao ambient
 
 O EQ fica na saída, depois dos volumes: vale para **Rhythm e SubRhythm juntos**, fica **salvo no aparelho** e continua valendo ao trocar de kit ou style. **Dois toques rápidos** num fader zeram só aquela banda; o botão **Zerar EQ** volta tudo ao neutro. Dica de passagem de som: comece pelo highpass subindo até o bumbo firmar sem perder peso, e só depois mexa nas bandas.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="compatibilidade-o-que-funciona-e-o-que-ainda-nao"></a>
 
 ## Compatibilidade: o que funciona e o que ainda não
 
@@ -214,7 +244,9 @@ Transparência para quem cria conteúdo: o OpenArranger é um instrumento leve e
 - **Sincronia com transport de DAW** (MIDI Clock): ainda não; o andamento é do app (BPM, Tap Tempo, ReSync)
 - **iPhone/iPad:** o Safari não oferece Web MIDI nem Web Bluetooth, então pedal não conecta; a tela funciona
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="kit-de-som-kit"></a>
 
 ## Kit de Som (.kit)
 
@@ -239,6 +271,8 @@ Quando um kit possui vários arquivos SFZ, o OpenArranger disponibiliza um selet
 
 Isso permite combinar diferentes kits durante a execução.
 
+<a id="opcodes-sfz-suportados"></a>
+
 ### Opcodes SFZ suportados
 
 #### `<control>`
@@ -259,6 +293,8 @@ Isso permite combinar diferentes kits durante a execução.
 
 - `key`
 - `sample`
+
+<a id="exemplo"></a>
 
 ### Exemplo
 
@@ -282,9 +318,11 @@ Isso permite combinar diferentes kits durante a execução.
 
 > **Choke do hi-hat:** o aberto (46) leva só `group=1`, **sem** `off_by` — assim o fechado e o pedal (grupo 2, `off_by=1`) cortam o aberto, mas o aberto não corta nada e batidas abertas seguidas somam, como num prato de verdade. Colocar `off_by=1` também no aberto faz uma batida fraca matar uma forte anterior.
 
-Qualquer outro opcode é ignorado silenciosamente — o kit carrega, mas o efeito não acontece. Ver [Compatibilidade](#compatibilidade-o-que-funciona-e-o-que-ainda-não).
+Qualquer outro opcode é ignorado silenciosamente — o kit carrega, mas o efeito não acontece. Ver [Compatibilidade](#compatibilidade-o-que-funciona-e-o-que-ainda-nao).
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="kit-de-fabrica"></a>
 
 ## Kit de Fábrica
 
@@ -293,19 +331,21 @@ O OpenArranger já vem com um kit de bateria e percussão e dois styles de demon
 **Apagou sem querer?** Baixe os arquivos de fábrica e importe de novo pelos botões **Kit** e **Style**, como qualquer arquivo:
 
 - [NakedDrumKit.kit](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/NakedDrumKit.kit) — kit de fábrica (bateria + percussão)
-- [8Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/8Beat.style) — style 120bpm
-- [16Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/16Beat.style) — style 60bpm
+- [8Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/8Beat.style) — style rápido
+- [16Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/16Beat.style) — style lento
 
 O kit de fábrica traz dois SFZ que dividem as mesmas amostras e diferem só na caixa:
 
 - **NakedDrumKit1** — caixa Ayotte 14"×5" silver sparkle
 - **NakedDrumKit2** — caixa Pearl 13"×6,5" Joey Jordison
 
-O kit traz bateria completa e percussão em General MIDI: sticks (31), side stick (37), tambourine (54), cowbell (56), vibraslap (58), bongôs (60/61), congas (62–64), cabasa (69), maracas (70), claves (75), shaker (82) e bell tree (84). As amostras de bateria são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licença-e-créditos). Para o kit de fábrica, foi selecionada uma amostra por nota, com remap para o padrão General MIDI, equalização e volumes calibrados diretamente nas amostras e conversão para FLAC.
+O kit traz bateria completa e percussão em General MIDI: sticks (31), side stick (37), tambourine (54), cowbell (56), vibraslap (58), bongôs (60/61), congas (62–64), cabasa (69), maracas (70), claves (75), shaker (82) e bell tree (84). As amostras de bateria são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licenca-e-creditos). Para o kit de fábrica, foi selecionada uma amostra por nota, com remap para o padrão General MIDI, equalização e volumes calibrados diretamente nas amostras e conversão para FLAC.
 
 ---
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="estilo-style"></a>
 
 ## Estilo (.style)
 
@@ -332,7 +372,9 @@ Sempre que um novo estilo é selecionado, sua execução começa na **Intro A**.
 
 ---
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="arquivo-midi"></a>
 
 ## Arquivo MIDI
 
@@ -344,6 +386,8 @@ Pode conter um ou mais canais. Normalmente utiliza-se:
 - Canal 9 para percussão.
 
 Entretanto, qualquer canal pode ser utilizado desde que seja informado corretamente no `style.json`.
+
+<a id="informacoes-ignoradas"></a>
 
 ### Informações ignoradas
 
@@ -359,7 +403,9 @@ Essas informações devem ser definidas no arquivo `style.json`.
 
 ---
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="stylejson"></a>
 
 ## style.json
 
@@ -375,35 +421,38 @@ Essas informações devem ser definidas no arquivo `style.json`.
 | `RhythmKit` | string | | Nome do SFZ do kit do canal Rhythm (ver [Link de Kits por Style](#link-de-kits-por-style)) |
 | `subRhythmKit` | string | | Nome do SFZ do kit do canal SubRhythm |
 
+<a id="exemplo"></a>
+
 ### Exemplo
 
 ```json
 {
-  "name": "16Beat",
+  "name": "16BeatBallad",
   "timeSignature": [4, 4],
   "bpm": 60,
   "Rhythm": 10,
   "subRhythm": 9,
-  "RhythmKit": "NakedDrumKit2.sfz",
-  "subRhythmKit": "NakedDrumKit1.sfz",
   "sections": {
-    "Main A": { "startBar": 2, "endBar": 4 },
-    "Main B": { "startBar": 4, "endBar": 6 },
-    "Main C": { "startBar": 6, "endBar": 8 },
-    "Main D": { "startBar": 8, "endBar": 10 },
-    "Fill In AA": { "startBar": 10, "endBar": 11 },
-    "Fill In BB": { "startBar": 11, "endBar": 12 },
-    "Fill In CC": { "startBar": 12, "endBar": 13 },
-    "Fill In DD": { "startBar": 13, "endBar": 14 },
-    "Intro A": { "startBar": 14, "endBar": 15 },
-    "Intro B": { "startBar": 15, "endBar": 19 },
-    "Ending A": { "startBar": 19, "endBar": 20 },
-    "Ending B": { "startBar": 20, "endBar": 22 },
-    "Ending C": { "startBar": 22, "endBar": 25 },
-    "Break": { "startBar": 25, "endBar": 26 }
+    "Main A": { "startBar": 2, "endBar": 6 },
+    "Main B": { "startBar": 6, "endBar": 10 },
+    "Main C": { "startBar": 10, "endBar": 14 },
+    "Main D": { "startBar": 14, "endBar": 18 },
+    "Fill In A": { "startBar": 18, "endBar": 19 },
+    "Fill In B": { "startBar": 19, "endBar": 20 },
+    "Fill In C": { "startBar": 20, "endBar": 21 },
+    "Fill In D": { "startBar": 21, "endBar": 22 },
+    "Intro A": { "startBar": 22, "endBar": 23 },
+    "Intro B": { "startBar": 23, "endBar": 25 },
+    "Intro C": { "startBar": 25, "endBar": 29 },
+    "Ending A": { "startBar": 29, "endBar": 31 },
+    "Ending B": { "startBar": 31, "endBar": 33 },
+    "Ending C": { "startBar": 33, "endBar": 36 },
+    "Break": { "startBar": 36, "endBar": 37 }
   }
 }
 ```
+
+<a id="viradas-e-breaks-contextualizados-opcional"></a>
 
 ### Viradas e Breaks contextualizados (opcional)
 
@@ -415,6 +464,8 @@ Além das viradas padrão (`Fill In A` a `Fill In D`) e do `Break` único, o `st
 O criador pode definir apenas as transições desejadas diretamente em `sections` (ou nos blocos opcionais `transitions` e `breaks`). Quando uma combinação específica não existe no estilo, o OpenArranger aplica fallback automático para a virada da variação de destino/origem ou para o formato legado (`Fill In A`–`D` e `Break`).
 
 ---
+
+<a id="beatunit"></a>
 
 ### beatUnit
 
@@ -444,7 +495,9 @@ O `beatUnit` também define o pulso usado pelo [ReSync](#resync): em `6/8` com `
 
 ---
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="link-de-kits-por-style"></a>
 
 ## Link de Kits por Style
 
@@ -456,7 +509,7 @@ Um style pode declarar quais kits ele quer nos dois canais, pelos campos opciona
   "Rhythm": 10,
   "subRhythm": 9,
   "RhythmKit": "NakedDrumKit1.sfz",
-  "subRhythmKit": "NakedDrumKit2.sfz"
+  "subRhythmKit": "NakedDrumKit1.sfz"
 }
 ```
 
@@ -467,13 +520,17 @@ Ao selecionar o style, o OpenArranger procura esses SFZ entre os kits carregados
 - Trocar o kit manualmente continua valendo até a próxima troca de style.
 - Styles antigos, sem esses campos, funcionam como sempre: nenhum kit é mexido.
 
+<a id="criando-o-link-no-reaper"></a>
+
 ### Criando o link no REAPER
 
 Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a pista de cada canal com o nome do kit que você está ouvindo (ex.: `NakedDrumKit1`, com ou sem a extensão `.sfz`) e o exportador escreve `RhythmKit`/`subRhythmKit` no JSON. Pista sem nome não cria link nenhum.
 
 ---
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="boas-praticas-para-criacao-de-styles"></a>
 
 ## Boas práticas para criação de styles
 
@@ -485,7 +542,9 @@ Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a 
 
 ---
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="boas-praticas-para-criacao-de-kits"></a>
 
 ## Boas práticas para criação de kits
 
@@ -498,7 +557,9 @@ Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a 
 - **Choke só onde é físico:** hi-hat aberto/fechado é o par clássico. Grupo sem `off_by` apontando para ele não faz nada — não organize grupos que não pagam aluguel.
 - **Licença das amostras:** só distribua kit com amostras que você gravou ou cuja licença permite redistribuição, e credite a fonte no SFZ. Amostra extraída de teclado, plugin ou biblioteca comercial não vira sua porque você converteu o formato.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="dicas-de-palco-e-solucao-de-problemas"></a>
 
 ## Dicas de palco e solução de problemas
 
@@ -506,18 +567,22 @@ Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a 
 - **Não recarregue a página no meio do show:** recarregar para a música e desconecta o pedal Bluetooth. Para atualizar o app, use o botão **Atualizar o app** no **i**, fora do palco.
 - **O pedal Bluetooth não aparece na lista:** desligue e ligue o pedal para ele anunciar de novo, feche o aplicativo do fabricante se estiver conectado, e não pareie o pedal nas configurações do celular — a conexão é feita de dentro do app.
 - **Sem som ao abrir:** toque em qualquer botão uma vez; navegadores só liberam o áudio depois de um gesto. Se um canal estiver mudo, confira os seletores de kit e os volumes Rhythm/SubRhythm.
-- **Apaguei o kit/style de fábrica:** baixe de novo pelos links em [Kit de Fábrica](#kit-de-fábrica) e importe pelos botões **Kit**/**Style**. Não precisa resetar o app.
+- **Apaguei o kit/style de fábrica:** baixe de novo pelos links em [Kit de Fábrica](#kit-de-fabrica) e importe pelos botões **Kit**/**Style**. Não precisa resetar o app.
 - **A virada entrou no compasso errado:** é para isso que existe o [Cancel](#cancel) — e considere quantização de meio compasso, que perdoa clique atrasado sem perder a intenção.
 - **A cantora quebrou o compasso:** [ReSync](#resync) na metade do compasso, sem parar a música.
 - **Som embolado na sala:** suba o highpass do EQ e baixe os graves antes de mexer no volume; som áspero pede agudos para baixo ou lowpass fechando.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)
+
+<a id="licenca-e-creditos"></a>
 
 ## Licença e Créditos
 
 Este projeto é distribuído sob a Licença MIT.
 
 Veja o arquivo **LICENSE**.
+
+<a id="creditos"></a>
 
 ### Créditos
 
@@ -526,4 +591,4 @@ Veja o arquivo **LICENSE**.
 - Amostras do kit de fábrica: [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio, SFZ por kinwie, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, equalização e volumes calibrados nas amostras e conversão para FLAC.
 - Amostras de percussão do kit de fábrica (sticks, sidestick, tambourine, cowbell, vibraslap, bongôs, congas, cabasa, maracas, claves, shaker e bell tree): [VCSL](https://github.com/sgossner/VCSL), de Versilian Studios, e [FreePats World Percussion](https://github.com/freepats/world-percussion), em domínio público (CC0). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, volumes calibrados e conversão para FLAC.
 
-[↑ Voltar ao sumário](#sumário)
+[↑ Voltar ao sumário](#sumario)

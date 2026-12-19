@@ -34,6 +34,7 @@ export function parseMidi(buffer) {
 		if (readUint32() !== 0x4D54726B) throw new Error('Track inválida');
 		const trackEnd = pos + readUint32();
 		const events = [];
+		const openNotes = new Map(); // canal:nota -> fila de eventos abertos
 		let absTick = 0, running = 0;
 
 		while (pos < trackEnd) {
@@ -46,8 +47,20 @@ export function parseMidi(buffer) {
 
 			if (type === 0x90 || type === 0x80) {
 				const note = readByte(), vel = readByte();
-				if (type === 0x90 && vel > 0)
-					events.push({ tick: absTick, note, velocity: vel, channel: ch });
+				const key = ch + ':' + note;
+				if (type === 0x90 && vel > 0) {
+					const ev = { tick: absTick, note, velocity: vel, channel: ch, durationTicks: null };
+					events.push(ev);
+					if (!openNotes.has(key)) openNotes.set(key, []);
+					openNotes.get(key).push(ev);
+				} else {
+					// note-off (0x80 ou 0x90 vel 0): fecha a nota aberta mais antiga
+					const queue = openNotes.get(key);
+					if (queue && queue.length) {
+						const ev = queue.shift();
+						ev.durationTicks = absTick - ev.tick;
+					}
+				}
 			} else if (type === 0xa0 || type === 0xb0 || type === 0xe0) { pos += 2; }
 			else if (type === 0xc0 || type === 0xd0)			 { pos += 1; }
 			else if (status === 0xff) {

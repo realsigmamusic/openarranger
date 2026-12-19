@@ -64,7 +64,7 @@ function stopLoopedVoices(time) {
  * parâmetros SFZ da region: volume (dB), tune (cents), group/off_by e loop.
  * Devolve a fonte criada (ou null se o canal/nota não estiver carregado).
  */
-export function playRegion(role, note, velocity, time) {
+export function playRegion(role, note, velocity, time, durationSec = null) {
 	const buffersObj = role === 'rhythm' ? state.kitBuffers : state.kitBuffersSub;
 	const regionsObj = role === 'rhythm' ? state.kitRegions : state.kitRegionsSub;
 	const loaded = role === 'rhythm' ? state.kitLoaded : state.kitLoadedSub;
@@ -126,7 +126,11 @@ export function playRegion(role, note, velocity, time) {
 		// desvaneceria para sempre. Por enquanto ele vive no máximo a duração
 		// original do sample; encerrar exatamente no fim da nota é o próximo
 		// passo (exige guardar os note-offs no parser/scheduler).
-		const releaseTime = time + buffer.duration / playbackRate;
+		// Gate: loop dura enquanto a "tecla" está pressionada (duração da
+		// nota no style); sem duração conhecida, teto = duração do sample.
+		const releaseTime = durationSec != null
+			? time + durationSec
+			: time + buffer.duration / playbackRate;
 		gain.gain.setTargetAtTime(0, releaseTime, 0.03);
 		try { src.stop(releaseTime + 0.2); } catch (e) { /* já pode ter parado */ }
 	}
@@ -141,19 +145,19 @@ export function playRegion(role, note, velocity, time) {
 }
 
 /** Toca uma nota do kit Rhythm no tempo dado (audioCtx.currentTime). Registra a nota se gravando. */
-export function triggerSample(note, velocity, time) {
+export function triggerSample(note, velocity, time, durationSec = null) {
 	if (state.isRecording) {
 		state.recordEvents.push({ time, note, velocity, role: 'rhythm', channel: state.drumChannels[0] ?? 9 });
 	}
-	playRegion('rhythm', note, velocity, time);
+	playRegion('rhythm', note, velocity, time, durationSec);
 }
 
 /** Igual a triggerSample, mas para o kit SubRhythm. */
-export function triggerSampleSub(note, velocity, time) {
+export function triggerSampleSub(note, velocity, time, durationSec = null) {
 	if (state.isRecording) {
 		state.recordEvents.push({ time, note, velocity, role: 'sub', channel: state.drumChannelsSub[0] ?? 8 });
 	}
-	playRegion('sub', note, velocity, time);
+	playRegion('sub', note, velocity, time, durationSec);
 }
 
 /** Botão Start/Stop principal: liga ou desliga o arranjador. */

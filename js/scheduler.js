@@ -104,7 +104,7 @@ export function scheduler() {
 			state.barEvents[state.eventIndex].relativeTick < cutLimit) {
 			const ev = state.barEvents[state.eventIndex++];
 			const evT = state.barStartTime + ticksToSeconds(ev.relativeTick);
-			triggerSample(ev.note, ev.velocity, evT);
+			triggerSample(ev.note, ev.velocity, evT, ev.durationTicks != null ? ticksToSeconds(ev.durationTicks) : null);
 		}
 		// Dispara todos os eventos SubRhythm que caem no tick atual
 		if (state.barEventsSub) {
@@ -113,7 +113,7 @@ export function scheduler() {
 				state.barEventsSub[state.eventIndexSub].relativeTick < cutLimit) {
 				const ev = state.barEventsSub[state.eventIndexSub++];
 				const evT = state.barStartTime + ticksToSeconds(ev.relativeTick);
-				triggerSampleSub(ev.note, ev.velocity, evT);
+				triggerSampleSub(ev.note, ev.velocity, evT, ev.durationTicks != null ? ticksToSeconds(ev.durationTicks) : null);
 			}
 		}
 

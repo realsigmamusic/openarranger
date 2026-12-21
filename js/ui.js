@@ -15,9 +15,49 @@ import {
 	getSectionLetter,
 } from './style-engine.js';
 
-/** Escreve uma mensagem na barra de status (linha de baixo do visor). */
+/** Escreve uma mensagem na barra de status (linha fina de baixo do visor). */
 export function setStatus(msg) {
 	document.getElementById('status-bar').innerText = msg;
+	updateLcdDisplay();
+}
+
+/**
+ * Reflete no LCD o style e os kits atuais. Os nomes vêm dos selects (que moram
+ * nos painéis de escolha); no visor eles só aparecem, truncados pelo CSS.
+ */
+export function updateLcdDisplay() {
+	const styleName = document.getElementById('lcd-style-name');
+	if (styleName) styleName.textContent = state.styleName || '—';
+	const kitName = (id) => document.getElementById(id)?.selectedOptions?.[0]?.textContent?.trim() || '—';
+	const rhythm = document.getElementById('lcd-kit-rhythm');
+	if (rhythm) rhythm.textContent = `Rhythm · ${kitName('kit-select-rhythm')}`;
+	const sub = document.getElementById('lcd-kit-sub');
+	if (sub) sub.textContent = `SubRhythm · ${kitName('kit-select-sub')}`;
+	renderBeatLeds(lastBeat);
+}
+
+/**
+ * LEDs do compasso + número do tempo, juntos. A fileira tem um LED por tempo
+ * da fórmula (2/4 até 12/8) e flexiona; quem chama passa o tempo atual
+ * (1-based) ou null para apagar, mantendo a contagem da fórmula atual.
+ */
+let lastBeat = null;
+
+export function setBeatDisplay(beat) {
+	lastBeat = beat;
+	renderBeatLeds(beat);
+}
+
+function renderBeatLeds(beat) {
+	const box = document.getElementById('beat-leds');
+	const number = document.getElementById('beat-number');
+	if (!box || !number) return;
+	const total = Math.max(1, state.beatsPerBar || 4);
+	if (box.childElementCount !== total) {
+		box.replaceChildren(...Array.from({ length: total }, () => document.createElement('i')));
+	}
+	[...box.children].forEach((led, i) => led.classList.toggle('on', beat === i + 1));
+	number.textContent = beat ? String(beat) : '–';
 }
 
 /** Mapeia qualquer nome de seção interno (ex.: "Fill In AB", "Break B") para o data-section da grade. */
@@ -96,6 +136,7 @@ export function updateUI() {
 
 	document.getElementById('btn-resync')?.classList.toggle('pending', state.resyncCutTick !== null);
 
+	updateLcdDisplay();
 	updateSectionCounters();
 }
 

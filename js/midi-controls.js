@@ -118,6 +118,7 @@ async function openBleMidi(device) {
 	await characteristic.startNotifications();
 	characteristic.addEventListener('characteristicvaluechanged', onBleValueChanged);
 	const name = device.name || 'FootCtrl';
+	setLearnBadge(true);
 	setMidiStatus(`Pedal conectado via Bluetooth: ${name}`);
 	setStatus(`Pedal MIDI conectado: ${name}`);
 }
@@ -138,6 +139,7 @@ function scheduleBleReconnect(device) {
 
 function watchBleDevice(device) {
 	device.addEventListener('gattserverdisconnected', () => {
+		setLearnBadge(false);
 		setMidiStatus(`Pedal Bluetooth desconectou (${device.name || 'FootCtrl'}). Reconectando sozinho quando ele voltar…`);
 		scheduleBleReconnect(device);
 	});
@@ -191,6 +193,12 @@ async function reconnectKnownBleDevice() {
 	} catch {
 		if (bleDevice) scheduleBleReconnect(bleDevice);
 	}
+}
+
+/** Selinho BT no botão Learn: estado do pedal Bluetooth, sem virar o ícone da função. */
+function setLearnBadge(on) {
+	const el = document.getElementById('learn-bt-badge');
+	if (el) el.style.display = on ? '' : 'none';
 }
 
 function setMidiStatus(text) {

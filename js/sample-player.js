@@ -3,7 +3,7 @@
 // ==================================================================================================
 
 import { state } from './state.js';
-import { setStatus, updateUI, startCounterLoop, stopCounterLoop } from './ui.js';
+import { setStatus, updateUI, startCounterLoop, stopCounterLoop, setBeatDisplay } from './ui.js';
 import { startBar, scheduler } from './scheduler.js';
 import { stopRecording } from './recorder.js';
 import { buildEqChain } from './eq.js';
@@ -183,7 +183,7 @@ export function togglePlay() {
 		stopCounterLoop();
 		document.getElementById('btn-play').innerText = 'Start';
 		document.getElementById('btn-play').classList.remove('playing');
-		document.getElementById('beat-indicator').innerText = '*';
+		setBeatDisplay(null);
 		state.recordArmed = false;
 		if (state.isRecording) stopRecording();
 	}
@@ -199,7 +199,7 @@ export function scheduleStop(atTime) {
 		stopCounterLoop();
 		document.getElementById('btn-play').innerText = 'Start';
 		document.getElementById('btn-play').classList.remove('playing');
-		document.getElementById('beat-indicator').innerText = '*';
+		setBeatDisplay(null);
 		state.recordArmed = false;
 		if (state.isRecording) stopRecording();
 		updateUI();

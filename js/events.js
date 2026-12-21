@@ -7,7 +7,7 @@
 import { state } from './state.js';
 import { dbSave } from './persistence.js';
 import { saveStyle, saveKit, syncStyleManifest, openLibrary, closeLibrary } from './library.js';
-import { setStatus, showDebugInfo } from './ui.js';
+import { setStatus, showDebugInfo, updateLcdDisplay } from './ui.js';
 import { makeLongPress } from './utils.js';
 import { togglePlay } from './sample-player.js';
 import { applyStyle, updateStyleSelect, loadStyleFile } from './style-loader.js';
@@ -57,7 +57,23 @@ export function wireUpEvents() {
 
 	document.getElementById('bpm-reset')?.addEventListener('click', resetBpm);
 	document.getElementById('beat-indicator').addEventListener('click', processTap);
-	document.getElementById('beat-indicator').title = 'Toque para fazer tap tempo';
+	document.getElementById('btn-tap').addEventListener('click', processTap);
+
+	// Tocar no LCD escolhe: nome do style e nomes dos kits abrem seus painéis
+	const openPicker = (id) => { document.getElementById(id).style.display = 'flex'; };
+	const closePicker = (id) => { document.getElementById(id).style.display = 'none'; };
+	document.getElementById('lcd-style').addEventListener('click', () => openPicker('style-modal'));
+	document.getElementById('lcd-kits').addEventListener('click', () => openPicker('kit-modal'));
+	document.getElementById('close-style').addEventListener('click', () => closePicker('style-modal'));
+	document.getElementById('close-kit').addEventListener('click', () => closePicker('kit-modal'));
+	for (const id of ['style-modal', 'kit-modal']) {
+		document.getElementById(id).addEventListener('click', e => {
+			if (e.target.id === id) closePicker(id); // toque fora da caixa fecha
+		});
+	}
+	// Dock é destino, não foco: depois do toque, o teclado volta a ser do app
+	document.querySelectorAll('.dock button').forEach(btn =>
+		btn.addEventListener('click', () => btn.blur()));
 
 	bpmInput.addEventListener('change', (e) => {
 		let val = parseInt(e.target.value, 10);
@@ -65,31 +81,50 @@ export function wireUpEvents() {
 		requestBpmChange(val);
 	});
 
-	document.getElementById('btn-load-kit').addEventListener('click', () => document.getElementById('input-kit').click());
-	document.getElementById('btn-add-style').addEventListener('click', () => document.getElementById('input-style').click());
-	document.getElementById('input-style').addEventListener('change', async e => {
-		for (const file of e.target.files) {
+	// Import único: um botão para .style e .kit, o app separa pela extensão.
+	// Kits primeiro: se o style importado declara um kit que veio junto, ele já encontra o kit.
+	document.getElementById('btn-import').addEventListener('click', () => document.getElementById('input-import').click());
+	document.getElementById('input-import').addEventListener('change', async e => {
+		const files = [...e.target.files];
+		e.target.value = '';
+		const kits = files.filter(f => f.name.toLowerCase().endsWith('.kit'));
+		const styles = files.filter(f => f.name.toLowerCase().endsWith('.style'));
+		const outros = files.length - kits.length - styles.length;
+		for (const file of kits) {
+			const entry = await loadKitFile(file);
+			if (entry) {
+				await saveKit(entry, file);
+				// Se o style ativo declara este kit, ele já entra tocando no canal certo
+				if (state.styleData) await applyLinkedKits(state.styleData);
+			}
+		}
+		for (const file of styles) {
 			const entry = await loadStyleFile(file);
 			if (entry) await saveStyle(entry, file); // só salva o que carregou de verdade
 		}
-		e.target.value = '';
-		updateStyleSelect(true);
-		await syncStyleManifest(); // depois de aplicar, pra gravar o style ativo correto
+		if (styles.length) {
+			updateStyleSelect(true);
+			await syncStyleManifest(); // depois de aplicar, pra gravar o style ativo correto
+		}
+		if (outros) setStatus('Import: só arquivos .style e .kit.');
+		updateLcdDisplay();
 	});
 	document.getElementById('style-select').addEventListener('change', async e => {
 		const idx = parseInt(e.target.value);
 		if (!isNaN(idx)) {
 			applyStyle(idx);
 			await dbSave('style:active', idx);
+			document.getElementById('style-modal').style.display = 'none';
+			updateLcdDisplay();
 		}
 	});
 	document.getElementById('kit-select-rhythm').addEventListener('change', async e => {
 		const [ki, si] = e.target.value.split(':').map(Number);
-		if (!isNaN(ki)) await applyKit(ki, si, 'rhythm');
+		if (!isNaN(ki)) { await applyKit(ki, si, 'rhythm'); updateLcdDisplay(); }
 	});
 	document.getElementById('kit-select-sub').addEventListener('change', async e => {
 		const [ki, si] = e.target.value.split(':').map(Number);
-		if (!isNaN(ki)) await applyKit(ki, si, 'sub');
+		if (!isNaN(ki)) { await applyKit(ki, si, 'sub'); updateLcdDisplay(); }
 	});
 	document.getElementById('btn-record').addEventListener('click', toggleRecording);
 	document.getElementById('btn-play-recording').addEventListener('click', toggleRecordingPlayback);
@@ -118,19 +153,6 @@ export function wireUpEvents() {
 			await reg?.update();
 		} catch { /* sem service worker (Live Server), recarregar já basta */ }
 		location.reload();
-	});
-
-	document.getElementById('input-kit').addEventListener('change', async e => {
-		const file = e.target.files[0];
-		if (file) {
-			const entry = await loadKitFile(file);
-			if (entry) {
-				await saveKit(entry, file);
-				// Se o style ativo declara este kit, ele já entra tocando no canal certo
-				if (state.styleData) await applyLinkedKits(state.styleData);
-			}
-		}
-		e.target.value = '';
 	});
 
 	document.querySelectorAll('.grid-container .btn').forEach(btn => {

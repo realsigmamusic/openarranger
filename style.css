@@ -22,12 +22,11 @@ body {
 	overflow: hidden;
 }
 
-/* HEADER */
+/* HEADER — LCD (display) + dock discreta; topo na proporção de sempre, pads intocados */
 header {
 	background: linear-gradient(145deg, #2b2b2b, #121212);
-	font-family: 'Doto', monospace;
-	/* Área do LCD com tamanho fixo proporcional: nunca cresce nem espreme a grade */
-	flex: 26 1 0;
+	/* Área do topo com tamanho fixo proporcional: nunca cresce nem espreme a grade */
+	flex: 29 1 0;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -37,7 +36,8 @@ header {
 h1 {
 	color: #aaa;
 	font-family: sans-serif;
-	padding: 0.25rem 0.5rem;
+	font-size: 1.15rem;
+	padding: 0.12rem 0.5rem;
 }
 
 .header-row {
@@ -45,181 +45,301 @@ h1 {
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.5rem;
+	flex: 0 0 auto;
 }
 
-#app-version {
-	font-size: 0.85rem;
-}
+#app-version { font-size: 0.72rem; }
 
 .lcd-screen {
-	background-color: #9ea792;
-	padding: 0.6rem 0.75rem;
-	border-radius: 0.5rem;
-	box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.1);
+	background: linear-gradient(160deg, #aeb69c, #939d83);
+	padding: 0.38rem 0.65rem 0.28rem;
+	border-radius: 0.6rem;
+	box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.1);
 	position: relative;
 	overflow: hidden;
-	border: 0.25rem solid #111;
+	border: 0.2rem solid #111;
 	margin: 0 0.3rem;
+	flex: 1 1 auto;
 	min-height: 0;
 }
 
 .lcd-content {
 	color: #1a1a1a;
-	text-shadow: 0 0 3px rgba(26, 26, 26, 0.4);
+	height: 100%;
 	display: flex;
 	flex-direction: column;
-	gap: 0.35rem;
+	gap: 0.12rem;
+	min-height: 0;
 }
 
-/* título / arquivos / info --- */
-.header-top {
+.lcd-main {
 	display: flex;
-	align-items: center;
-	gap: 0.75rem;
+	justify-content: space-between;
+	gap: 0.6rem;
+	flex: 1 1 auto;
+	min-height: 0;
 }
 
-.load-zone {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	flex: 1;
+.lcd-left {
+	flex: 1 1 auto;
 	min-width: 0;
-}
-
-.style-selector {
 	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	flex: 1;
-	min-width: 0;
+	flex-direction: column;
+	justify-content: center;
 }
 
-.style-selector select {
-	font-size: 1rem;
-	color: #1a1a1a;
-	text-shadow: 0 0 3px rgba(26, 26, 26, 0.4);
-	font-family: 'Doto', monospace;
+.lcd-label {
+	/*font-family: 'Doto', monospace;*/
+	font-size: 0.58rem;
+	letter-spacing: 0.18em;
+	opacity: 0.65;
+	font-weight: bold;
+	display: block;
+	text-align: left;
+}
+
+/* Tocar no LCD escolhe: style e kits são botões com cara de display */
+#lcd-style, #lcd-kits {
 	background: transparent;
 	border: none;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
 	padding: 0;
-	flex: 1;
 	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	width: 100%;
 }
 
-.load-btn {
-	font-size: 0.75rem;
-	font-family: 'Doto', monospace;
-	color: #1a1a1a;
-	background: rgba(0,0,0,0.12);
-	border: 1px solid rgba(0,0,0,0.25);
-	border-radius: 0.25rem;
-	padding: 0.15rem 0.4rem;
-	white-space: nowrap;
-	cursor: pointer;
-	flex-shrink: 0;
-}
-
-.load-btn:active {
-	background: rgba(0,0,0,0.25);
-}
-
-.info-btn {
-	font-size: 1rem;
-	font-family: 'Doto', monospace;
-	color: #1a1a1a;
-	background: rgba(0,0,0,0.12);
-	border: 1px solid rgba(0,0,0,0.25);
-	border-radius: 0.25rem;
-	cursor: pointer;
-	padding: 0 0.5rem;
-	flex-shrink: 0;
-}
-
-/* --- STATUS BAR --- */
-.status-bar {
-	font-size: 0.85rem;
-	opacity: 0.8;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	border-top: 1px solid rgba(0,0,0,0.15);
-	border-bottom: 1px solid rgba(0,0,0,0.15);
-	padding: 0.15rem 0;
-}
-
-/* transporte / performance */
-.transport-zone {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	justify-content: space-between;
-}
-
-.transport-label {
-	font-size: 0.6rem;
-	opacity: 0.8;
+#lcd-style-name {
+	/*font-family: 'Doto', monospace;*/
+	font-size: min(1.85rem, 4.6vh);
+	font-weight: bold;
+	line-height: 1.12;
 	display: block;
-	margin-bottom: 0.1rem;
-	letter-spacing: 0.05em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#lcd-kits { margin-top: 0.1rem; }
+
+#lcd-kit-rhythm, #lcd-kit-sub {
+	display: block;
+	font-family: sans-serif;
+	font-size: 0.8rem;
+	line-height: 1.35;
+	opacity: 0.78;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* BPM */
 .bpm-block {
+	flex: 0 0 6.8rem;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	justify-content: center;
 }
 
-.bpm-controls {
-	display: flex;
-	align-items: center;
-	gap: 0.25rem;
-}
+.bpm-block .lcd-label { text-align: center; }
 
-.bpm-controls button {
-	font-size: 1rem;
+#bpm-display {
+	width: 100%;
 	color: #1a1a1a;
-	font-family: 'Doto', monospace;
-	background: transparent;
-	border: 1px solid rgba(0,0,0,0.15);
-	border-radius: 0.25rem;
-	cursor: pointer;
-	padding: 0.65rem 0.25rem 0.65rem 0.3rem;
-	line-height: 1;
-}
-
-.bpm-controls input {
-	width: 3.5rem;
-	color: #1a1a1a;
-	text-shadow: 0 0 3px rgba(26, 26, 26, 0.4);
-	font-family: 'Doto', monospace;
-	font-size: 1.1rem;
+	/*font-family: 'Doto', monospace;*/
+	font-size: min(2.45rem, 5.8vh);
+	font-weight: bold;
+	line-height: 1.05;
 	text-align: center;
 	background: transparent;
 	border: none;
 	padding: 0;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+#bpm-display::-webkit-outer-spin-button,
+#bpm-display::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.bpm-controls {
+	display: flex;
+	gap: 0.3rem;
+	justify-content: center;
+	margin-top: 0.15rem;
 }
 
-/* Beat indicator */
-.tap-tempo-block {
+.bpm-controls button {
+	font-family: sans-serif;
+	font-size: 0.72rem;
+	font-weight: bold;
+	color: #1a1a1a;
+	background: rgba(0,0,0,0.13);
+	border: 1px solid rgba(0,0,0,0.24);
+	border-radius: 0.45rem;
+	cursor: pointer;
+	padding: 0.32rem 0.55rem;
+	line-height: 1;
+	touch-action: manipulation;
+}
+.bpm-controls button:active { background: rgba(0,0,0,0.25); }
+
+/* Linha de baixo do LCD: LEDs + número à esquerda, Quant + i fixos à direita */
+.lcd-bottom {
 	display: flex;
-	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 0 0 auto;
+	margin-top: 0.1rem;
+}
+
+#beat-indicator {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	background: transparent;
+	border: none;
+	color: inherit;
+	cursor: pointer;
+	padding: 0.2rem 0;
+	touch-action: manipulation;
+}
+
+#beat-leds {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	gap: 0.25rem;
 	align-items: center;
 }
 
-.indicator {
-	font-size: 2rem;
-	cursor: pointer;
-	padding: 0 0.5rem;
-	border: 1px solid rgba(0,0,0,0.15);
-	border-radius: 0.25rem;
-	padding: 0 0.3rem 0 0.5rem;
+#beat-leds i {
+	flex: 1 1 0;
+	max-width: 1.4rem;
+	height: 0.32rem;
+	border-radius: 99px;
+	background: #1a1a1a;
+	opacity: 0.2;
 }
 
-/* Gravação (no header, ao lado do título) */
+#beat-leds i.on { opacity: 1; }
+
+#beat-number {
+	/*font-family: 'Doto', monospace;*/
+	font-weight: bold;
+	font-size: 1rem;
+	min-width: 1.1rem;
+	text-align: center;
+}
+
+.lcd-right-group {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+#quantization {
+	font-family: sans-serif;
+	font-size: 0.62rem;
+	font-weight: bold;
+	color: #1a1a1a;
+	background: rgba(0,0,0,0.10);
+	border: 1px solid rgba(0,0,0,0.35);
+	border-radius: 0.5em;
+	padding: 0.3rem 0.45rem;
+	cursor: pointer;
+	max-width: 8.2rem;
+}
+
+#btn-debug {
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	border: 1px solid rgba(0,0,0,0.4);
+	background: rgba(0,0,0,0.10);
+	color: #1a1a1a;
+	font-weight: bold;
+	font-size: 0.78rem;
+	cursor: pointer;
+	padding: 0;
+	line-height: 1;
+	flex: 0 0 auto;
+}
+
+/* Status: linha fina, sem disputar atenção */
+.status-bar {
+	font-family: sans-serif;
+	font-size: 0.62rem;
+	opacity: 0.72;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	flex: 0 0 auto;
+	min-height: 0.85rem;
+}
+
+/* DOCK — quatro destinos iguais, discretos, sem gritar com os pads */
+.dock {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.32rem;
+	padding: 0.3rem 0.3rem 0.34rem;
+	flex: 0 0 auto;
+}
+
+.dock button {
+	height: 2.3rem;
+	min-width: 0;
+	border: 1px solid #3a4147;
+	border-radius: 0.5rem;
+	color: #c9d1d6;
+	font-family: sans-serif;
+	font-weight: 600;
+	font-size: 0.78rem;
+	background: linear-gradient(180deg, #2e3439, #22272c);
+	box-shadow: 0 2px 0 #111, inset 0 1px 0 rgba(255,255,255,0.08);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.1rem;
+	cursor: pointer;
+	touch-action: manipulation;
+	position: relative;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.dock button:active { filter: brightness(1.25); transform: translateY(1px); }
+
+.dock svg {
+	width: 1.05rem;
+	height: 1.05rem;
+	stroke: #c9d1d6;
+	fill: none;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	flex: 0 0 auto;
+}
+
+.dock-badge {
+	position: absolute;
+	top: 0.18rem;
+	right: 0.22rem;
+	font-size: 0.5rem;
+	font-weight: bold;
+	color: #9fd8ff;
+	border: 1px solid rgba(159,216,255,0.55);
+	border-radius: 99px;
+	padding: 0.02rem 0.22rem;
+	line-height: 1.2;
+}
+
+/* Gravação (REC sozinho no topo; o play mora na Library) */
 .header-record-block {
 	display: flex;
 	align-items: center;
@@ -232,8 +352,9 @@ h1 {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	gap: 0.45rem;
 	color: #ccc;
-	font-family: 'Doto', monospace;
+	font-family: sans-serif;
 	background: transparent;
 	border: 1px solid rgba(255,255,255,0.2);
 	border-radius: 0.25rem;
@@ -284,59 +405,58 @@ h1 {
 	border-color: #2e7d32;
 }
 
-/* Volume */
-.volume-block {
+/* Painéis de escolha (style / kits) */
+.picker-content { color: #ddd; max-width: 560px; }
+.picker-row {
 	display: flex;
-	flex-direction: column;
+	align-items: center;
+	gap: 0.7rem;
+	margin: 0.7rem 0;
 }
-
-#volume-slider-rhythm, #volume-slider-sub {
-	-webkit-appearance: none;
-	appearance: none;
-	width: 4rem;
-	height: 4px;
-	border-radius: 2px;
-	background: #2c2c2c;
-	box-shadow: 0 0 3px rgba(26, 26, 26, 0.4);
-	outline: none;
-	cursor: pointer;
-	margin: 0.2rem 0;
+.picker-row span { flex: 0 0 6.5rem; color: #aaa; }
+.picker-row select {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.6rem;
+	font-size: 1rem;
+	color: #ddd;
+	background: #222;
+	border: 1px solid #555;
+	border-radius: 0.35rem;
+	padding: 0.3rem 0.5rem;
 }
+.picker-note { color: #888; font-size: 0.82rem; margin-top: 0.8rem; }
+.library-recording { padding: 0.3rem 0 0.2rem; }
+.library-recording .rec-play-btn { min-height: 2.6rem; padding: 0.45rem 0.9rem; font-size: 0.9rem; }
 
-#volume-slider-rhythm::-webkit-slider-thumb, #volume-slider-sub::-webkit-slider-thumb {
-	-webkit-appearance: none;
-	appearance: none;
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	background: #2c2c2c;
-	box-shadow: 0 0 3px rgba(26, 26, 26, 0.4);
-	cursor: pointer;
-}
-
-#volume-slider-rhythm::-moz-range-thumb, #volume-slider-sub::-moz-range-thumb {
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	background: #1a1a1a;
-	border: none;
-	cursor: pointer;
-}
-
-/* Quantização */
-.quant-block {
+/* Volumes dos canais (no Soundcheck, junto do EQ) */
+.soundcheck-volumes { margin-bottom: 0.9rem; }
+.soundcheck-volumes h3 { color: #aaa; margin-bottom: 0.45rem; }
+.soundcheck-volume-row {
 	display: flex;
-	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0.55rem 0;
+}
+.soundcheck-volume-row span { flex: 0 0 6.5rem; }
+.soundcheck-volume-row input { flex: 1; min-width: 0; height: 1.6rem; cursor: pointer; }
+
+/* Tela baixa: display encolhe junto, em vez de amassar */
+@media (max-height: 700px) {
+	#lcd-style-name { font-size: min(1.5rem, 4vh); }
+	#bpm-display { font-size: min(2rem, 5vh); }
+	#lcd-kit-rhythm, #lcd-kit-sub { font-size: 0.72rem; }
+	.dock button { height: 2.05rem; }
+	.status-bar { font-size: 0.55rem; min-height: 0.7rem; }
 }
 
-.quant-block select {
-	font-size: 0.85rem;
-	color: #1a1a1a;
-	text-shadow: 0 0 3px rgba(26, 26, 26, 0.4);
-	font-family: 'Doto', monospace;
-	background: transparent;
-	border: none;
-	padding: 0;
+/* Paisagem / tela baixa: o topo continua sem espremer os pads */
+@media (max-height: 500px) {
+	h1 { font-size: 1rem; padding: 0.1rem 0.5rem; }
+	.dock button { height: 2.1rem; font-size: 0.62rem; }
+	#lcd-style-name { font-size: 1.25rem; }
+	#bpm-display { font-size: 1.7rem; }
+	.status-bar { font-size: 0.55rem; min-height: 0.7rem; }
 }
 
 /* GRADE */
@@ -347,7 +467,7 @@ h1 {
 
 .grid-container {
 	/* Área dos pads com tamanho fixo proporcional: sempre inteira na tela */
-	flex: 74 1 0;
+	flex: 71 1 0;
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	grid-template-rows: repeat(5, minmax(0, 1fr));
@@ -790,7 +910,7 @@ h1 {
 	background: none;
 	border: none;
 	color: inherit;
-	font-size: 0.95em;
+	font-size: 1.5em;
 	line-height: 1;
 	padding: 0 0.15em;
 	cursor: pointer;

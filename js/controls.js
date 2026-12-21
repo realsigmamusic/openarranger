@@ -86,8 +86,8 @@ export const COMMANDS = [
 	...['Main A', 'Main B', 'Main C', 'Main D'].map(sectionCommand),
 	...['Ending A', 'Ending B', 'Ending C'].map(sectionCommand),
 	sectionCommand('Break'),
-	{ id: 'style:prev', label: 'Style anterior', group: 'Biblioteca', flash: '#style-select', run: () => stepStyle(-1) },
-	{ id: 'style:next', label: 'Próximo style', group: 'Biblioteca', flash: '#style-select', run: () => stepStyle(1) },
+	{ id: 'style:prev', label: 'Style anterior', group: 'Biblioteca', flash: '#lcd-style', run: () => stepStyle(-1) },
+	{ id: 'style:next', label: 'Próximo style', group: 'Biblioteca', flash: '#lcd-style', run: () => stepStyle(1) },
 	{ id: 'record:toggle', label: 'Gravar / parar e exportar', group: 'Gravação', flash: '#btn-record', run: toggleRecording },
 	{ id: 'record:play', label: 'Tocar última gravação', group: 'Gravação', flash: '#btn-play-recording', run: toggleRecordingPlayback },
 ];

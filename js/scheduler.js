@@ -11,7 +11,7 @@
 import { state } from './state.js';
 import { SCHEDULE_AHEAD_TIME, LOOKAHEAD_MS } from './config.js';
 import { ticksToSeconds, getBarEvents, getBarEventsSub, sectionBarCount, autoRoute, timeSigForTicks } from './style-engine.js';
-import { updateUI, setStatus } from './ui.js';
+import { updateUI, setStatus, setBeatDisplay } from './ui.js';
 import { triggerSample, triggerSampleSub, scheduleStop } from './sample-player.js';
 import { logTempoChange, logTimeSigChange, updateRecordUI } from './recorder.js';
 
@@ -127,7 +127,7 @@ export function scheduler() {
 			const snapTotal = sectionBarCount(state.currentSection);
 			const btnSection = gridSectionFor(state.currentSection);
 			requestAnimationFrame(() => {
-				document.getElementById('beat-indicator').innerText = `${displayBeat}`;
+				setBeatDisplay(displayBeat);
 				const activeBtn = document.querySelector(`.grid-container .btn[data-section="${btnSection}"]`);
 				if (activeBtn) {
 					let counter = activeBtn.querySelector('.bar-counter');

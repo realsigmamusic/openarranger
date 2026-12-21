@@ -62,7 +62,7 @@
 					<select id="kit-select-rhythm" title="SFZ Rhythm"></select>
 					<select id="kit-select-sub" title="SFZ SubRhythm"></select>
 					<button id="btn-load-kit" class="load-btn" title="Carregar drumkit">Kit</button>
-					<button id="btn-eq" class="load-btn" title="EQ global: adaptar o som ao ambiente">EQ</button>
+					<button id="btn-soundcheck" class="load-btn" title="Soundcheck: ouvir o kit peça por peça e ajustar o EQ global">Soundcheck</button>
 				</div>
 				<div id="status-bar" class="status-bar">Inicializando...</div>
 				<div class="transport-zone">
@@ -129,17 +129,30 @@
 		</div>
 	</div>
 
-	<div id="eq-modal" class="debug-modal" style="display:none;">
-		<div class="debug-content">
-			<button id="close-eq" class="close-btn">✕</button>
-			<h2>EQ global</h2>
-			<p>Adapta o som ao ambiente sem mexer no kit. Vale para Rhythm e SubRhythm juntos e fica salvo.</p>
-			<br>
-			<div id="eq-sliders"></div>
-			<br>
-			<p><button id="eq-reset" class="controls-btn" type="button">Zerar EQ</button></p>
+	<section id="soundcheck-screen" class="soundcheck-screen" style="display:none;" aria-label="Soundcheck">
+		<div class="soundcheck-header">
+			<button id="close-soundcheck" class="controls-btn soundcheck-back" type="button" title="Voltar para a tela de performance">← Voltar</button>
+			<h2>Soundcheck</h2>
 		</div>
-	</div>
+		<div class="soundcheck-body">
+			<div class="soundcheck-preview">
+				<div class="soundcheck-roles" role="group" aria-label="Canal do kit">
+					<button type="button" class="controls-btn soundcheck-role active" data-soundcheck-role="rhythm" aria-pressed="true">Rhythm</button>
+					<button type="button" class="controls-btn soundcheck-role" data-soundcheck-role="sub" aria-pressed="false">SubRhythm</button>
+				</div>
+				<p id="soundcheck-kit-name" class="soundcheck-kit-name"></p>
+				<div id="soundcheck-keys" class="soundcheck-keys" aria-label="Teclas do kit"></div>
+			</div>
+			<div class="soundcheck-eq">
+				<div class="soundcheck-eq-header">
+					<h3>EQ global</h3>
+					<button id="eq-reset" class="controls-btn" type="button">Zerar EQ</button>
+				</div>
+				<p class="soundcheck-eq-note">Adapta o som ao ambiente sem mexer no kit. Vale para Rhythm e SubRhythm juntos e fica salvo.</p>
+				<div id="eq-sliders"></div>
+			</div>
+		</div>
+	</section>
 	<div id="library-modal" class="debug-modal" style="display:none;">
 		<div class="debug-content library-content">
 			<button id="close-library" class="close-btn">✕</button>

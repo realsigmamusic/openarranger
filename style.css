@@ -806,5 +806,133 @@ h1 {
 .eq-row { flex-direction: column; align-items: center; text-align: center; flex: 1; }
 .eq-row span { flex: none; font-size: 0.8rem; min-height: 2.2em; }
 .eq-row output { flex: none; text-align: center; }
-.eq-fader { writing-mode: vertical-lr; direction: rtl; width: 2rem; height: 11rem; }
+.eq-fader { writing-mode: vertical-lr; direction: rtl; width: 2rem; height: clamp(7rem, 26vh, 11rem); }
 output { font-size: 0.72rem; }
+
+/* SOUNDCHECK (tela cheia: kit peça por peça + EQ global, sem popup) */
+.soundcheck-screen {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	background: #121212;
+	color: #ddd;
+	font-family: monospace;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	overflow: hidden; /* quem rola é o teclado, não a tela inteira */
+}
+.soundcheck-header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+.soundcheck-header h2 { color: #aaa; }
+.soundcheck-back { min-height: 2.5rem; padding: 0.3rem 1rem; }
+.soundcheck-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+.soundcheck-preview {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+.soundcheck-eq {
+	border-top: 1px solid #333;
+	padding-top: 0.5rem;
+}
+.soundcheck-eq-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+.soundcheck-eq-header h3 { color: #aaa; }
+.soundcheck-eq-note {
+	color: #999;
+	font-size: 0.8rem;
+	margin: 0.25rem 0 0.5rem;
+}
+.soundcheck-roles {
+	display: flex;
+	gap: 0.5rem;
+}
+.soundcheck-role { flex: 1; }
+.soundcheck-role.active {
+	color: #111;
+	background: #ddd;
+	border-color: #ddd;
+}
+.soundcheck-kit-name {
+	color: #999;
+	font-size: 0.85rem;
+	min-height: 1.2em;
+	margin: 0.5rem 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.soundcheck-keys {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+.soundcheck-key {
+	width: 100%;
+	min-height: 3rem; /* alvo de toque confortável no celular */
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid #333;
+	border-radius: 0.3rem;
+	font-family: inherit;
+	font-size: 0.9rem;
+	text-align: left;
+	cursor: pointer;
+	touch-action: pan-y; /* rolar o teclado não dispara a tecla */
+	flex-shrink: 0;
+}
+/* Degradê da esquerda (velocity 0) pra direita (velocity 127) */
+.soundcheck-key.is-white.has-sound { background: linear-gradient(90deg, #b8b8b8, #f2f2f2); color: #111; border-color: #fff; }
+.soundcheck-key.is-black.has-sound { background: linear-gradient(90deg, #2e2e2e, #5a5a5a); color: #fff; border-color: #777; }
+.soundcheck-key.is-white.is-empty { background: #222; color: #777; }
+.soundcheck-key.is-black.is-empty { background: #141414; color: #555; }
+.soundcheck-key.is-empty { cursor: default; }
+.soundcheck-key.has-sound:active { filter: brightness(1.15); }
+.soundcheck-note {
+	flex: 0 0 2.2rem;
+	font-weight: bold;
+	font-variant-numeric: tabular-nums;
+}
+.soundcheck-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Tela larga (celular deitado, notebook): EQ do lado, teclado ganha altura */
+@media (min-width: 760px) {
+	.soundcheck-body { flex-direction: row; }
+	.soundcheck-preview { flex: 1.4; }
+	.soundcheck-eq {
+		flex: 1;
+		border-top: none;
+		border-left: 1px solid #333;
+		padding-top: 0;
+		padding-left: 0.75rem;
+	}
+	.eq-fader { height: clamp(10rem, 50vh, 16rem); }
+}

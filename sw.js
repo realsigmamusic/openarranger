@@ -1,4 +1,4 @@
-const CACHE_NAME = '3.2.1';
+const CACHE_NAME = '3.3.0';
 const ASSETS = [
 	'./',
 	'./index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
 	'./js/controls.js',
 	'./js/events.js',
 	'./js/kit-loader.js',
+	'./js/soundcheck.js',
 	'./js/library.js',
 	'./js/midi-controls.js',
 	'./js/midi-parser.js',

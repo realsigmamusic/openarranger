@@ -33,6 +33,32 @@
 
 # Versões anteriores
 
+## v3.3.1
+
+**Título:** `OpenArranger v3.3.1`
+
+```markdown
+## Novidades
+- **Kit factory mais completo:** o NakedDrumKit ganhou 13 peças novas, escolhidas de ouvido e tratadas para sentar junto da bateria — clap, agogô grave e agudo, apitos de samba curto e longo, wood block grave e agudo, triângulo aberto e abafado, jingle bells e os cliques sintéticos de metrônomo (Square Click, Metronome Click e Metronome Bell). O kit agora cobre 47 das 61 notas do mapa GM2, então rhythm que pede essas peças toca com a peça certa, não com silêncio.
+
+## Melhorias
+- **Choke no padrão SFZ:** o corte entre peças (chimbal aberto cortado pelo fechado, triângulo aberto cortado pelo abafado, um apito cortando o outro) agora segue a semântica oficial do formato SFZ, a mesma do sfizz e dos outros players. O mesmo `.kit` se comporta igual no OpenArranger e fora dele, e kit feito no padrão passa a funcionar certo no app.
+- Os dois kits de fábrica (Ayotte e Pearl) ganharam canais nomeados no SFZ — Kick, Snare, Hi-Hat, Toms, Cymbals e Percussion — preparando o caminho para um mixer por peça no futuro.
+
+## Correções
+- Corrigido o volume do bongo agudo, que estava bem mais baixo que o grave; agora o par conversa de igual para igual.
+- Corrigido o choke do chimbal no Kit1, que estava invertido em relação ao Kit2.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 3.3.1. O kit de fábrica é atualizado sozinho na sua biblioteca; se você tinha excluído ele, ele não volta.
+- Atenção a quem cria kits: se o seu `.kit` usava `group`/`off_by` no dialeto antigo do app (o `off_by` na peça que corta), o choke inverteu — agora vale o padrão SFZ, com o `off_by` na peça que é cortada. Styles, gravações e associações de teclado e pedal continuam compatíveis.
+- Continua grátis, aberto e sem login.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v3.3.0...v3.3.1
+```
+
+---
+
 ## v3.3.0
 
 **Título:** `OpenArranger v3.3.0`

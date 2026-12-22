@@ -308,7 +308,7 @@ Isso permite combinar diferentes kits durante a execução.
 #### `<group>` e `<region>`
 
 - `group`
-- `off_by` (choke: tocar uma região silencia as do grupo indicado, ex.: hi-hat aberto/fechado)
+- `off_by` (choke na semântica padrão SFZ: a região é silenciada quando toca uma região com `group` igual ao `off_by` dela, ex.: hi-hat aberto cortado pelo fechado)
 
 #### `<region>`
 
@@ -330,14 +330,14 @@ Isso permite combinar diferentes kits durante a execução.
 <region> key=39 sample=39 Hand Clap.wav
 <region> key=40 sample=40 Snare Tight.wav
 <region> key=41 sample=41 Floor Tom L.wav
-<region> key=42 sample=42 Hi-Hat Closed.wav group=2 off_by=1
+<region> key=42 sample=42 Hi-Hat Closed.wav group=2
 <region> key=43 sample=43 Floor Tom H.wav
-<region> key=44 sample=44 Hi-Hat Pedal.wav group=2 off_by=1
+<region> key=44 sample=44 Hi-Hat Pedal.wav group=2
 <region> key=45 sample=45 Low Tom.wav
-<region> key=46 sample=46 Hi-Hat Open.wav group=1
+<region> key=46 sample=46 Hi-Hat Open.wav off_by=2
 ```
 
-> **Choke do hi-hat:** o aberto (46) leva só `group=1`, **sem** `off_by` — assim o fechado e o pedal (grupo 2, `off_by=1`) cortam o aberto, mas o aberto não corta nada e batidas abertas seguidas somam, como num prato de verdade. Colocar `off_by=1` também no aberto faz uma batida fraca matar uma forte anterior.
+> **Choke do hi-hat:** o `off_by` fica na peça que morre. O aberto (46) declara `off_by=2` — "quem me corta é o grupo 2" — e o fechado e o pedal são o `group=2`. Assim o fechado corta o aberto, mas o aberto não corta nada e batidas abertas seguidas somam, como num prato de verdade. É a semântica padrão do SFZ, a mesma do sfizz: o mesmo `.kit` se comporta igual dentro e fora do app.
 
 Qualquer outro opcode é ignorado silenciosamente — o kit carrega, mas o efeito não acontece. Ver [Compatibilidade](#compatibilidade-o-que-funciona-e-o-que-ainda-nao).
 
@@ -355,12 +355,12 @@ O OpenArranger já vem com um kit de bateria e percussão e dois styles de demon
 - [8Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/8Beat.style) — style rápido
 - [16Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/16Beat.style) — style lento
 
-O kit de fábrica traz dois SFZ que dividem as mesmas amostras e diferem só na caixa:
+O kit de fábrica traz dois SFZ que dividem as mesmas amostras e diferem na caixa e na afinação dos tons:
 
 - **NakedDrumKit1** — caixa Ayotte 14"×5" silver sparkle
 - **NakedDrumKit2** — caixa Pearl 13"×6,5" Joey Jordison
 
-O kit traz bateria completa e percussão em General MIDI: sticks (31), side stick (37), tambourine (54), cowbell (56), vibraslap (58), bongôs (60/61), congas (62–64), cabasa (69), maracas (70), claves (75), shaker (82) e bell tree (84). As amostras de bateria são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licenca-e-creditos). Para o kit de fábrica, foi selecionada uma amostra por nota, com remap para o padrão General MIDI, equalização e volumes calibrados diretamente nas amostras e conversão para FLAC.
+O kit traz bateria completa e percussão seguindo o mapa GM2 — 47 das 61 notas do mapa: square click (32), metronome click (33), metronome bell (34), hand clap (39), tambourine (54), cowbell (56), vibraslap (58), bongôs (60/61), congas (62–64), agogô (67/68), cabasa (69), apitos de samba (71/72), claves (75), wood block (76/77), triângulo (80/81), shaker (82), jingle bells (83) e bell tree (84), além de sticks (31) e side stick (37). Os dois SFZ já trazem canais nomeados com `<master>` e `master_label` (Kick, Snare, Hi-Hat, Toms, Cymbals, Percussion), preparando o caminho para um mixer por peça. As amostras de bateria são do [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio (SFZ por kinwie), sob licença CC BY 4.0 — ver [Licença e Créditos](#licenca-e-creditos). Para o kit de fábrica, foi selecionada uma amostra por nota, com remap para o padrão General MIDI, equalização e volumes calibrados diretamente nas amostras e conversão para FLAC.
 
 ---
 
@@ -577,7 +577,7 @@ Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a 
 - **Ataque íntegro:** amostra cortada no ataque (pico em menos de 1 ms) soa como clique, não como tambor. Se for editar, preserve a subida natural do golpe.
 - **EQ e volume na amostra:** em vez de depender de opcode, asse a equalização e o volume percebido direto no arquivo — é o que o kit de fábrica faz, e o som fica igual em qualquer tocador.
 - **FLAC mono** mantém o `.kit` leve para celular sem perder qualidade audível em peça de bateria; WAV também funciona.
-- **Choke só onde é físico:** hi-hat aberto/fechado é o par clássico. Grupo sem `off_by` apontando para ele não faz nada — não organize grupos que não pagam aluguel.
+- **Choke só onde é físico:** hi-hat aberto/fechado é o par clássico, e o `off_by` vai na peça que morre, apontando para o `group` de quem corta. Grupo que ninguém declara no `off_by` não faz nada — não organize grupos que não pagam aluguel.
 - **Licença das amostras:** só distribua kit com amostras que você gravou ou cuja licença permite redistribuição, e credite a fonte no SFZ. Amostra extraída de teclado, plugin ou biblioteca comercial não vira sua porque você converteu o formato.
 
 [↑ Voltar ao sumário](#sumario)
@@ -612,6 +612,7 @@ Veja o arquivo **LICENSE**.
 - Utilitário de ícones maskable por NotWoods
 - JSZip
 - Amostras do kit de fábrica: [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), de Wilkinson Audio, SFZ por kinwie, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, equalização e volumes calibrados nas amostras e conversão para FLAC.
-- Amostras de percussão do kit de fábrica (sticks, sidestick, tambourine, cowbell, vibraslap, bongôs, congas, cabasa, maracas, claves, shaker e bell tree): [VCSL](https://github.com/sgossner/VCSL), de Versilian Studios, e [FreePats World Percussion](https://github.com/freepats/world-percussion), em domínio público (CC0). Alterações feitas: seleção de uma amostra por nota, remap para General MIDI, volumes calibrados e conversão para FLAC.
+- Amostras de percussão do kit de fábrica (sticks, sidestick, hand clap, tambourine, cowbell, vibraslap, bongôs, congas, agogô, cabasa, apitos de samba, claves, wood block, triângulo, shaker, jingle bells e bell tree): [VCSL](https://github.com/sgossner/VCSL), de Versilian Studios, e [FreePats World Percussion](https://github.com/freepats/world-percussion), em domínio público (CC0). Alterações feitas: seleção de uma amostra por nota, remap para o mapa GM2, equalização e volumes calibrados nas amostras e conversão para FLAC.
+- Cliques sintéticos do kit de fábrica (square click, metronome click e metronome bell): gerados para o projeto, sem amostras de terceiros.
 
 [↑ Voltar ao sumário](#sumario)

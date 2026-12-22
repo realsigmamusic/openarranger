@@ -119,10 +119,18 @@ function renderSoundcheck() {
 	}
 }
 
+let historyPushed = false;
+
 export function openSoundcheck() {
 	initAudio();
 	renderSoundcheck();
 	$('soundcheck-screen').style.display = 'flex';
+	// Um passo no histórico: o botão voltar do celular fecha esta tela
+	// em vez de sair do app. Simples assim, sem pilha de telas.
+	if (!historyPushed) {
+		history.pushState({ soundcheck: true }, '');
+		historyPushed = true;
+	}
 	// Abre centrado no chimbal aberto (46): bumbo, caixa e chimbais — o
 	// coração do kit — já nascem na tela, sem rolar desde o topo.
 	$('soundcheck-keys')
@@ -130,10 +138,14 @@ export function openSoundcheck() {
 		?.scrollIntoView({ block: 'center' });
 }
 
-export function closeSoundcheck() {
+export function closeSoundcheck(fromHistory = false) {
 	$('soundcheck-screen').style.display = 'none';
 	// Tira o foco de qualquer tecla: assim Espaço/Enter voltam a ser só comandos.
 	document.activeElement?.blur?.();
+	// Fechou pelo botão da tela: consome o passo do histórico para o
+	// próximo voltar do celular não ficar preso numa tela já fechada.
+	if (historyPushed && !fromHistory) history.back();
+	historyPushed = false;
 }
 
 /** Liga o botão Soundcheck, o voltar e o seletor Rhythm/SubRhythm. */
@@ -142,7 +154,10 @@ export function wireSoundcheck() {
 		e.currentTarget.blur(); // foco não fica no botão: atalhos são do app
 		openSoundcheck();
 	});
-	$('close-soundcheck').addEventListener('click', closeSoundcheck);
+	$('close-soundcheck').addEventListener('click', () => closeSoundcheck());
+	window.addEventListener('popstate', () => {
+		if ($('soundcheck-screen').style.display !== 'none') closeSoundcheck(true);
+	});
 	document.querySelectorAll('[data-soundcheck-role]').forEach(btn => {
 		btn.addEventListener('click', () => {
 			btn.blur();

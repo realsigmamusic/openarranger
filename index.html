@@ -152,7 +152,6 @@
 					<h3>EQ global</h3>
 					<button id="eq-reset" class="controls-btn" type="button">Zerar EQ</button>
 				</div>
-				<p class="soundcheck-eq-note">Adapta o som ao ambiente sem mexer no kit. Vale para Rhythm e SubRhythm juntos e fica salvo.</p>
 				<div id="eq-sliders"></div>
 			</div>
 		</div>
@@ -175,14 +174,10 @@
 		</div>
 	</div>
 
-	<div id="style-modal" class="debug-modal" style="display:none;">
-		<div class="debug-content picker-content">
-			<button id="close-style" class="close-btn">✕</button>
-			<h2>STYLE</h2>
-			<label class="picker-row"><span>Style atual</span><select id="style-select" title="Styles carregados"></select></label>
-			<p class="picker-note">Para importar um style novo, use o botão Import.</p>
-		</div>
-	</div>
+	<!-- Select do style invisível: tocar no nome do style no LCD abre esta
+	     lista direto, sem popup no meio. Renderizado (não display:none)
+	     porque o navegador só abre a lista de elemento presente na tela. -->
+	<select id="style-select" class="hidden-select" title="Styles carregados" aria-label="Escolher style"></select>
 
 	<div id="kit-modal" class="debug-modal" style="display:none;">
 		<div class="debug-content picker-content">

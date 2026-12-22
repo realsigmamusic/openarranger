@@ -407,6 +407,15 @@ h1 {
 
 /* Painéis de escolha (style / kits) */
 .picker-content { color: #ddd; max-width: 560px; }
+.hidden-select {
+	position: fixed;
+	left: 0.5rem;
+	top: 4rem;
+	width: 2rem;
+	height: 2rem;
+	opacity: 0;
+	pointer-events: none;
+}
 .picker-row {
 	display: flex;
 	align-items: center;

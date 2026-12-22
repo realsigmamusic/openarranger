@@ -59,18 +59,20 @@ export function wireUpEvents() {
 	document.getElementById('beat-indicator').addEventListener('click', processTap);
 	document.getElementById('btn-tap').addEventListener('click', processTap);
 
-	// Tocar no LCD escolhe: nome do style e nomes dos kits abrem seus painéis
+	// Tocar no LCD escolhe. Style: a lista nativa abre direto, um toque só.
+	// Kits: as duas linhas são um botão só e abrem o painel com os dois
+	// selects — linha pequena demais para ser alvo separado de cada canal.
 	const openPicker = (id) => { document.getElementById(id).style.display = 'flex'; };
 	const closePicker = (id) => { document.getElementById(id).style.display = 'none'; };
-	document.getElementById('lcd-style').addEventListener('click', () => openPicker('style-modal'));
+	document.getElementById('lcd-style').addEventListener('click', () => {
+		const sel = document.getElementById('style-select');
+		try { sel.showPicker(); } catch { sel.focus(); sel.click(); }
+	});
 	document.getElementById('lcd-kits').addEventListener('click', () => openPicker('kit-modal'));
-	document.getElementById('close-style').addEventListener('click', () => closePicker('style-modal'));
 	document.getElementById('close-kit').addEventListener('click', () => closePicker('kit-modal'));
-	for (const id of ['style-modal', 'kit-modal']) {
-		document.getElementById(id).addEventListener('click', e => {
-			if (e.target.id === id) closePicker(id); // toque fora da caixa fecha
-		});
-	}
+	document.getElementById('kit-modal').addEventListener('click', e => {
+		if (e.target.id === 'kit-modal') closePicker('kit-modal'); // toque fora da caixa fecha
+	});
 	// Dock é destino, não foco: depois do toque, o teclado volta a ser do app
 	document.querySelectorAll('.dock button').forEach(btn =>
 		btn.addEventListener('click', () => btn.blur()));
@@ -114,7 +116,6 @@ export function wireUpEvents() {
 		if (!isNaN(idx)) {
 			applyStyle(idx);
 			await dbSave('style:active', idx);
-			document.getElementById('style-modal').style.display = 'none';
 			updateLcdDisplay();
 		}
 	});

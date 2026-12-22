@@ -9,7 +9,8 @@
  * - volume: ganho em dB (opcode volume, somando global/group/region e as variantes
  *   master_volume/group_volume, como nos players SFZ);
  * - tune: afinação em cents (opcode tune, também somando os níveis);
- * - group/offBy: grupo de choke (off_by corta as vozes do grupo indicado);
+ * - group/offBy: choke na semântica padrão SFZ (a region com off_by=G é
+ *   desligada quando uma region com group=G toca);
  * - loopMode/loopStart/loopEnd: loop_mode e pontos de loop em frames do sample.
  * Suporta blocos <global>, <group> e <region> com herança de opcodes entre eles.
  * Uma region por nota: se houver mais de uma na mesma nota, vale a última.

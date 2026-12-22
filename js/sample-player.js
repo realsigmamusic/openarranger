@@ -27,8 +27,9 @@ export function initAudio() {
 	}
 }
 
-// Vozes soando, por canal+grupo SFZ — é o que o off_by corta (ex: chimbal aberto
-// cortado pelo fechado). Chave: `${role}:${group}` → Set de { src, gain }
+// Vozes soando, por canal+off_by SFZ (semântica padrão: o off_by fica na peça
+// que morre — ex: chimbal aberto com off_by=2 é cortado por quem tem group=2).
+// Chave: `${role}:${offBy}` → Set de { src, gain }
 const activeVoices = new Map();
 
 /** Corta uma voz com fade curtinho, para não clicar, no tempo dado. */
@@ -100,14 +101,14 @@ export function playRegion(role, note, velocity, time, durationSec = null) {
 	src.connect(gain);
 	gain.connect(destGain);
 
-	// off_by: esta nota corta as vozes do grupo indicado, no tempo dela
-	if (region.offBy != null) chokeGroup(role, region.offBy, time);
+	// group: esta nota corta as vozes que declararam off_by igual ao grupo dela
+	if (region.group != null) chokeGroup(role, region.group, time);
 
 	const voice = { src, gain };
 
-	// Registra a voz no grupo dela, para um off_by futuro poder cortá-la
-	if (region.group != null) {
-		const key = `${role}:${region.group}`;
+	// Registra a voz pelo off_by dela, para um group futuro poder cortá-la
+	if (region.offBy != null) {
+		const key = `${role}:${region.offBy}`;
 		if (!activeVoices.has(key)) activeVoices.set(key, new Set());
 		activeVoices.get(key).add(voice);
 	}
@@ -136,7 +137,7 @@ export function playRegion(role, note, velocity, time, durationSec = null) {
 	}
 
 	src.onended = () => {
-		if (region.group != null) activeVoices.get(`${role}:${region.group}`)?.delete(voice);
+		if (region.offBy != null) activeVoices.get(`${role}:${region.offBy}`)?.delete(voice);
 		if (looping) loopedVoices.get(`${role}:${note}`)?.delete(voice);
 	};
 

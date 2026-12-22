@@ -33,6 +33,31 @@
 
 # Versões anteriores
 
+## v3.3.0
+
+**Título:** `OpenArranger v3.3.0`
+
+```markdown
+## Novidades
+- **Soundcheck:** tela de passagem de som com o kit peça por peça num teclado vertical — cada tecla com o nome do sample do jeito que o criador escreveu, velocity pela posição do toque (esquerda fraca, direita forte) e seletor Rhythm/SubRhythm. Dá para ouvir cada peça sozinha, sem tocar variação nenhuma e sem entrar na gravação, e corrigir na hora: os volumes dos canais e o EQ global moram na mesma tela.
+- **Painel novo:** a tela ganhou cara de aparelho. O LCD mostra style e BPM grandes, os kits dos dois canais, LEDs do compasso que acompanham qualquer fórmula (2/4, 3/4, 4/4, 6/8, 12/8…) com o número do tempo, Quant e o botão **i** sempre no canto direito. Abaixo, uma fileira discreta de quatro botões do mesmo tamanho: **Import**, **Soundcheck**, **Learn** e **Library**. Os pads de performance não mudaram.
+- **Import único:** um botão só importa `.style` e `.kit`, juntos se quiser — o app separa pela extensão, e um style que declara um kit importado junto já encontra o kit.
+
+## Melhorias
+- Escolher pelo LCD: tocar no nome do style abre a lista de styles direto, sem popup no meio; tocar nos nomes dos kits abre a escolha dos dois canais.
+- Os volumes Rhythm/SubRhythm saíram da tela de performance e foram para o Soundcheck: volume de canal é ajuste de antes de tocar, não de durante.
+- O botão **REC** ficou sozinho no topo; ouvir a última gravação agora é na **Library**, junto de gerenciar e excluir styles e kits.
+- O botão voltar do Android fecha o Soundcheck e devolve à tela de performance, em vez de sair do app.
+- Tocar no rótulo **BPM** devolve o andamento original do style.
+
+## Notas de atualização
+- O app é um PWA: recarregue a página (ou feche e reabra o app instalado) para receber a versão 3.3.0. Se estiver tocando ou com o pedal conectado, o botão **Atualizar o app** avisa antes, porque a recarga para a música e desconecta o pedal.
+- Compatível com `.style`, `.kit`, gravações e associações de teclado e pedal existentes. Nenhuma função foi removida — só mudou de endereço.
+- Continua grátis, aberto e sem login.
+
+**Changelog completo:** https://github.com/realsigmamusic/openarranger/compare/v3.2.0...v3.3.0
+```
+
 ## v3.2.0
 
 **Título:** `OpenArranger v3.2.0`

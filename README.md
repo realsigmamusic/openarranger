@@ -17,7 +17,8 @@
 - [Cancel](#cancel)
 - [Controle pelo Teclado](#controle-pelo-teclado)
 - [Pedal MIDI](#pedal-midi)
-- [EQ Global](#eq-global)
+- [O Painel](#o-painel)
+- [Soundcheck](#soundcheck)
 - [Compatibilidade: o que funciona e o que ainda não](#compatibilidade-o-que-funciona-e-o-que-ainda-nao)
 - [Kit de Som (`.kit`)](#kit-de-som-kit)
 - [Kit de Fábrica](#kit-de-fabrica)
@@ -54,9 +55,11 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com latência 
 - **Reprodutor interno:** ouça a última gravação instantaneamente sem sair do app
 - **Controle pelo teclado:** comande tudo pelo teclado do notebook, com modo **Learn** para associar qualquer tecla a qualquer função — as associações ficam salvas no aparelho, sem login
 - **Pedal MIDI:** comande com o pé, por pedal Bluetooth ou USB (ex.: M-VAVE Chocolate), associando cada switch a uma função pisando nele — sem precisar saber o que é CC ou Program Change
-- **Biblioteca:** gerencie e exclua os styles e kits salvos no aparelho
+- **Painel LCD:** style e BPM grandes, kits dos dois canais, LEDs do compasso que acompanham a fórmula (2/4, 3/4, 4/4, 6/8, 12/8…) e uma dock discreta de destinos iguais — **Import**, **Soundcheck**, **Learn** e **Library**. Tocar no nome do style abre a lista direto; tocar nos kits abre a escolha dos dois canais
+- **Import único:** um botão só importa `.style` e `.kit`, juntos se quiser — o app separa pela extensão, e um style que declara um kit importado junto já encontra o kit
+- **Soundcheck:** tela de passagem de som com o kit peça por peça num teclado vertical (velocity pela posição do toque, da esquerda fraca para a direita forte), volumes Rhythm/SubRhythm e o EQ global — tudo antes de tocar, sem tocar variação nenhuma
+- **Library:** ouça a última gravação e gerencie e exclua os styles e kits salvos no aparelho
 - **Pedal contextual:** o mesmo switch faz uma coisa com a música tocando e outra com ela parada (ex.: tocando Variação +/−, Fill e ReSync; parado, style anterior/próximo, Tap Tempo e Play)
-- **EQ global:** cinco faders verticais (highpass, graves, médios, agudos, lowpass) para adaptar o som ao ambiente e à caixa, salvos no aparelho
 - **Kit e styles de fábrica:** o app já abre com kit de bateria e percussão (duas caixas para escolher) e dois styles de demonstração, um rápido (**8Beat**) e um lento (**16Beat**), prontos para tocar — e excluíveis como qualquer outro item
 - **Créditos e informações:** o botão **i** mostra os créditos do projeto, os dados do style carregado e um botão **Atualizar o app** para buscar a versão nova sem fechar e reabrir
 - **Link de kits por style:** cada style pode declarar os kits dos dois canais; trocar de style troca os kits junto, sem lembrar de acertar os seletores
@@ -69,10 +72,10 @@ O OpenArranger emula teclados arranjadores físicos no navegador, com latência 
 
 ## Gravação e Exportação MIDI
 
-O OpenArranger inclui um **gravador de performance integrado**, acessível por dois botões no cabeçalho:
+O OpenArranger inclui um **gravador de performance integrado**:
 
-- **Gravar:** arma a gravação, que começa no próximo início de compasso (ou junto com o Start, se a música estiver parada). Com a gravação em andamento, tocar no botão encerra e exporta o arquivo `.mid` sem interromper a música.
-- **Tocar gravação:** reproduz a última gravação com os kits carregados, sem sair do app.
+- **Gravar:** o botão **REC**, no topo da tela, arma a gravação, que começa no próximo início de compasso (ou junto com o Start, se a música estiver parada). Com a gravação em andamento, tocar no botão encerra e exporta o arquivo `.mid` sem interromper a música.
+- **Tocar última gravação:** na **Library**, reproduz a última gravação com os kits carregados, sem sair do app.
 
 O arquivo exportado é um MIDI Format 1 com:
 
@@ -148,7 +151,7 @@ O app já vem com um mapa pensado para a ergonomia de um teclado de notebook: m�
 
 ### Modo Learn
 
-No botão **Teclas**, cada função mostra sua tecla atual e um botão **Learn**: clique nele, pressione a tecla desejada e ela passa a comandar aquela função. Assim, cada músico escolhe quais funções quer controlar pelo teclado e com quais teclas.
+No botão **Learn**, cada função mostra sua tecla atual e um botão **Learn**: clique nele, pressione a tecla desejada e ela passa a comandar aquela função. Assim, cada músico escolhe quais funções quer controlar pelo teclado e com quais teclas.
 
 - As associações ficam **salvas no aparelho** (IndexedDB), sem login e sem enviar dado nenhum.
 - Se a tecla já pertencer a outra função, o app avisa e só troca se você pressionar a mesma tecla de novo — nada é substituído em silêncio. `Esc` cancela o aprendizado.
@@ -168,8 +171,8 @@ Quem toca violão ou guitarra com as duas mãos ocupadas pode comandar o OpenArr
 
 ### Conectando
 
-- **Bluetooth (celular):** ligue o pedal e, no OpenArranger, abra **Controles** e toque em **Conectar pedal Bluetooth**. O navegador mostra a lista de pedais por perto (o Chocolate aparece como **FootCtrl**); escolha o seu. Não precisa parear antes nas configurações do celular — e feche o aplicativo do pedal, se ele estiver conectado, porque o pedal só conversa com um aparelho por vez.
-- **USB (computador ou celular com cabo/OTG):** plugue o pedal, abra **Controles** e toque em **Conectar pedal USB**. O navegador pede a permissão MIDI uma única vez; depois disso, o app conecta sozinho ao abrir.
+- **Bluetooth (celular):** ligue o pedal e, no OpenArranger, abra **Learn** e toque em **Conectar pedal Bluetooth**. O navegador mostra a lista de pedais por perto (o Chocolate aparece como **FootCtrl**); escolha o seu. Não precisa parear antes nas configurações do celular — e feche o aplicativo do pedal, se ele estiver conectado, porque o pedal só conversa com um aparelho por vez.
+- **USB (computador ou celular com cabo/OTG):** plugue o pedal, abra **Learn** e toque em **Conectar pedal USB**. O navegador pede a permissão MIDI uma única vez; depois disso, o app conecta sozinho ao abrir.
 
 O nome do aparelho conectado aparece ao lado dos botões.
 
@@ -179,7 +182,7 @@ O nome do aparelho conectado aparece ao lado dos botões.
 
 ### Associando os switches (Learn)
 
-Na tela de Controles, cada função tem, além da tecla, uma coluna **Pedal**: toque em **Pedal** na função desejada e **pise no switch** que vai comandá-la. Pronto — não é preciso configurar o pedal nem saber que mensagem ele manda: o app entende Program Change, Control Change e Note On, e guarda a associação no aparelho, sem login.
+Na tela de Learn, cada função tem, além da tecla, uma coluna **Pedal**: toque em **Pedal** na função desejada e **pise no switch** que vai comandá-la. Pronto — não é preciso configurar o pedal nem saber que mensagem ele manda: o app entende Program Change, Control Change e Note On, e guarda a associação no aparelho, sem login.
 
 - Se o switch já comandar outra função, o app avisa e só troca se você pisar de novo — nada é roubado em silêncio.
 - Soltar o switch não dispara nada; segurar não repete (exceto BPM +/−).
@@ -205,11 +208,29 @@ Com um pedal de 4 switches, um mapa que funciona bem ao vivo:
 
 [↑ Voltar ao sumário](#sumario)
 
+<a id="o-painel"></a>
+
+## O Painel
+
+A tela de performance é um painel de aparelho, não uma página: em cima, o **LCD** mostra o que importa tocando — nome do style e BPM grandes, os kits dos canais Rhythm e SubRhythm embaixo, os **LEDs do compasso** acendendo um por tempo (acompanham qualquer fórmula: 2/4, 3/4, 4/4, 6/8, 12/8…) com o número do tempo ao lado, a quantização (**Quant**) e o botão **i** de créditos e informações sempre no canto direito. Tocar nos LEDs também marca o Tap Tempo, e tocar no rótulo **BPM** devolve o andamento original do style.
+
+Escolher é tocar no próprio LCD: tocar no **nome do style** abre a lista de styles direto; tocar nos **nomes dos kits** abre a escolha dos kits dos dois canais. Logo abaixo do LCD, uma fileira discreta de quatro botões do mesmo tamanho leva aos destinos: **Import** (importa `.style` e `.kit`, juntos se quiser), **Soundcheck** (passagem de som), **Learn** (teclas do computador e pedal MIDI) e **Library** (última gravação, styles e kits salvos). O botão **REC**, sozinho no topo, grava a performance. Os pads de performance ocupam o resto da tela, do tamanho que a mão conhece.
+
+[↑ Voltar ao sumário](#sumario)
+
+<a id="soundcheck"></a>
+
+## Soundcheck
+
+Passagem de som de verdade, numa tela própria: o botão **Soundcheck** abre o kit num **teclado vertical**, peça por peça, cada tecla com o nome do sample do jeito que o criador do kit escreveu. Tecla acesa tem som; tecla apagada, não. Toque para ouvir só aquela peça — a **velocity segue a posição do toque na tecla**, da esquerda fraca para a direita forte — sem tocar variação nenhuma e sem entrar na gravação. O seletor **Rhythm/SubRhythm** troca o canal conferido, mantendo a posição da rolagem para comparar a mesma peça nos dois kits. É assim que se descobre, antes do show, o surdo embolado, a peça faltando ou o chimbal que não corta.
+
+Na mesma tela ficam os **volumes dos canais** Rhythm e SubRhythm e o **EQ global** — ajuste de antes de tocar, não de durante: ao vivo, quem manda é o volume do celular. O botão voltar do Android fecha o Soundcheck e devolve você à tela de performance.
+
 <a id="eq-global"></a>
 
-## EQ Global
+### EQ global
 
-O botão **EQ** no LCD abre cinco faders verticais para adaptar o som ao ambiente e à caixa de som, sem mexer nos samples do kit:
+Cinco faders verticais para adaptar o som ao ambiente e à caixa de som, sem mexer nos samples do kit:
 
 - **Highpass** (20–300 Hz): corta o ronco de sala fechada e o excesso de grave que embaralha
 - **Graves** (100 Hz), **Médios** (1 kHz) e **Agudos** (8 kHz): ±15 dB cada
@@ -328,7 +349,7 @@ Qualquer outro opcode é ignorado silenciosamente — o kit carrega, mas o efeit
 
 O OpenArranger já vem com um kit de bateria e percussão e dois styles de demonstração — **8Beat** (animado) e **16Beat** (lento, para baladas), os dois com viradas contextualizadas preenchidas. Na primeira abertura, eles são semeados na biblioteca do aparelho, inclusive para quem já usava o app: quando sai uma versão nova do conteúdo de fábrica, ela substitui a de mesmo nome sem duplicar a biblioteca e sem trocar o que você estava tocando. Como qualquer item importado, podem ser excluídos — e excluídos, não voltam sozinhos.
 
-**Apagou sem querer?** Baixe os arquivos de fábrica e importe de novo pelos botões **Kit** e **Style**, como qualquer arquivo:
+**Apagou sem querer?** Baixe os arquivos de fábrica e importe de novo pelo botão **Import**, como qualquer arquivo:
 
 - [NakedDrumKit.kit](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/NakedDrumKit.kit) — kit de fábrica (bateria + percussão)
 - [8Beat.style](https://raw.githubusercontent.com/realsigmamusic/openarranger/main/factory/8Beat.style) — style rápido
@@ -427,27 +448,29 @@ Essas informações devem ser definidas no arquivo `style.json`.
 
 ```json
 {
-  "name": "16BeatBallad",
+  "name": "8Beat",
   "timeSignature": [4, 4],
-  "bpm": 60,
+  "bpm": 120,
   "Rhythm": 10,
   "subRhythm": 9,
+  "RhythmKit": "NakedDrumKit1.sfz",
+  "subRhythmKit": "NakedDrumKit2.sfz",
   "sections": {
-    "Main A": { "startBar": 2, "endBar": 6 },
-    "Main B": { "startBar": 6, "endBar": 10 },
-    "Main C": { "startBar": 10, "endBar": 14 },
-    "Main D": { "startBar": 14, "endBar": 18 },
-    "Fill In A": { "startBar": 18, "endBar": 19 },
-    "Fill In B": { "startBar": 19, "endBar": 20 },
-    "Fill In C": { "startBar": 20, "endBar": 21 },
-    "Fill In D": { "startBar": 21, "endBar": 22 },
-    "Intro A": { "startBar": 22, "endBar": 23 },
-    "Intro B": { "startBar": 23, "endBar": 25 },
-    "Intro C": { "startBar": 25, "endBar": 29 },
-    "Ending A": { "startBar": 29, "endBar": 31 },
-    "Ending B": { "startBar": 31, "endBar": 33 },
-    "Ending C": { "startBar": 33, "endBar": 36 },
-    "Break": { "startBar": 36, "endBar": 37 }
+    "Main A": { "startBar": 2, "endBar": 4 },
+    "Main B": { "startBar": 4, "endBar": 6 },
+    "Main C": { "startBar": 6, "endBar": 8 },
+    "Main D": { "startBar": 8, "endBar": 10 },
+    "Fill In AA": { "startBar": 10, "endBar": 11 },
+    "Fill In BB": { "startBar": 11, "endBar": 12 },
+    "Fill In CC": { "startBar": 12, "endBar": 13 },
+    "Fill In DD": { "startBar": 13, "endBar": 14 },
+    "Intro A": { "startBar": 14, "endBar": 15 },
+    "Intro B": { "startBar": 15, "endBar": 19 },
+    "Intro C": { "startBar": 19, "endBar": 23 },
+    "Ending A": { "startBar": 23, "endBar": 24 },
+    "Ending B": { "startBar": 24, "endBar": 29 },
+    "Ending C": { "startBar": 29, "endBar": 37 },
+    "Break": { "startBar": 37, "endBar": 38 }
   }
 }
 ```
@@ -563,11 +586,11 @@ Com o script `exportStyleJSON.lua`, o link nasce do **nome da pista**: nomeie a 
 
 ## Dicas de palco e solução de problemas
 
-- **Antes de tocar:** conecte o pedal, confira o style e o kit dos dois canais, e deixe o volume do celular no máximo — controle o nível no [EQ Global](#eq-global) e nos volumes Rhythm/SubRhythm.
+- **Antes de tocar:** conecte o pedal, confira o style e o kit dos dois canais, e deixe o volume do celular no máximo — controle o nível no [Soundcheck](#soundcheck), no EQ global e nos volumes Rhythm/SubRhythm.
 - **Não recarregue a página no meio do show:** recarregar para a música e desconecta o pedal Bluetooth. Para atualizar o app, use o botão **Atualizar o app** no **i**, fora do palco.
 - **O pedal Bluetooth não aparece na lista:** desligue e ligue o pedal para ele anunciar de novo, feche o aplicativo do fabricante se estiver conectado, e não pareie o pedal nas configurações do celular — a conexão é feita de dentro do app.
-- **Sem som ao abrir:** toque em qualquer botão uma vez; navegadores só liberam o áudio depois de um gesto. Se um canal estiver mudo, confira os seletores de kit e os volumes Rhythm/SubRhythm.
-- **Apaguei o kit/style de fábrica:** baixe de novo pelos links em [Kit de Fábrica](#kit-de-fabrica) e importe pelos botões **Kit**/**Style**. Não precisa resetar o app.
+- **Sem som ao abrir:** toque em qualquer botão uma vez; navegadores só liberam o áudio depois de um gesto. Se um canal estiver mudo, confira os kits escolhidos no LCD e os volumes Rhythm/SubRhythm no Soundcheck.
+- **Apaguei o kit/style de fábrica:** baixe de novo pelos links em [Kit de Fábrica](#kit-de-fabrica) e importe pelo botão **Import**. Não precisa resetar o app.
 - **A virada entrou no compasso errado:** é para isso que existe o [Cancel](#cancel) — e considere quantização de meio compasso, que perdoa clique atrasado sem perder a intenção.
 - **A cantora quebrou o compasso:** [ReSync](#resync) na metade do compasso, sem parar a música.
 - **Som embolado na sala:** suba o highpass do EQ e baixe os graves antes de mexer no volume; som áspero pede agudos para baixo ou lowpass fechando.
